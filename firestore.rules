@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// Christmas Auction
+// games/{gameId}            public game state: players, lots, bids, feed. Every signed-in elf can read and write it.
+// games/{gameId}/cards/{id} power-up cards. Only the winner (and the admin, who deals the lots) can read one.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin(gameId) {
+      let players = get(/databases/$(database)/documents/games/$(gameId)).data.players;
+      return '1' in players && players['1'].uid == request.auth.uid;
+    }
+
+    match /games/{gameId} {
+      allow read, write: if signedIn();
+
+      match /cards/{cardId} {
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['kind', 'title', 'text', 'ownerUid', 'ownerElf', 'lotN', 'used', 'createdAt'])
+          && request.resource.data.kind in ['nice', 'naughty']
+          && request.resource.data.title is string && request.resource.data.title.size() <= 24
+          && request.resource.data.text is string && request.resource.data.text.size() <= 90
+          && request.resource.data.ownerUid == null
+          && request.resource.data.used == false;
+
+        allow read: if signedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin(gameId));
+
+        // The admin deals cards to winners; a winner may only mark their card as used.
+        allow update: if signedIn() && (
+          isAdmin(gameId)
+          || (resource.data.ownerUid == request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+              && request.resource.data.used == true)
+        );
+
+        allow delete: if signedIn() && isAdmin(gameId);
+      }
+    }
+  }
+}
