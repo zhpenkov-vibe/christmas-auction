@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { SleighArt } from './art';
 
@@ -9,15 +9,22 @@ export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
  * view-transition-name (the card, the step rail) glide between phases.
  * Falls back to a plain update where the API is missing.
  */
+let transitioning = false;
 export function viewTransition(update: () => void) {
-  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (!d.startViewTransition || reducedMotion()) {
+  const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+  // Plain update when unsupported, when motion is reduced, when the tab is in the background
+  // (it could not paint the transition), or while another transition is still running.
+  if (!d.startViewTransition || reducedMotion() || document.visibilityState !== 'visible' || transitioning) {
     update();
     return;
   }
-  d.startViewTransition(() => {
+  transitioning = true;
+  const t = d.startViewTransition(() => {
     flushSync(update);
     window.scrollTo({ top: 0 });
+  });
+  t.finished.finally(() => {
+    transitioning = false;
   });
 }
 
@@ -176,49 +183,7 @@ export function Burst({ count = 48, at }: { count?: number; at?: { x: number; y:
   );
 }
 
-/** Tilts its content toward the pointer with a soft glare, on devices with a real mouse. */
-export function Tilt({ children, max = 12, radius = 22, className = '' }: { children: ReactNode; max?: number; radius?: number; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    let raf = 0;
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        el.style.setProperty('--rx', `${(0.5 - py) * max}deg`);
-        el.style.setProperty('--ry', `${(px - 0.5) * max}deg`);
-        el.style.setProperty('--gx', `${px * 100}%`);
-        el.style.setProperty('--gy', `${py * 100}%`);
-        el.classList.add('tilting');
-      });
-    };
-    const leave = () => {
-      cancelAnimationFrame(raf);
-      el.style.setProperty('--rx', '0deg');
-      el.style.setProperty('--ry', '0deg');
-      el.classList.remove('tilting');
-    };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerleave', leave);
-    return () => {
-      cancelAnimationFrame(raf);
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerleave', leave);
-    };
-  }, [max]);
-  return (
-    <div ref={ref} className={`tilt ${className}`} style={{ ['--radius' as string]: `${radius}px` }}>
-      {children}
-      <span className="glare" aria-hidden="true" />
-    </div>
-  );
-}
-
-/** The headline, letter by letter: they drop in like ornaments and hop when you hover them. */
+/** The headline, letter by letter: they drop in like ornaments when the page opens. */
 export function Title() {
   let i = 0;
   const word = (w: string, em: boolean) => (

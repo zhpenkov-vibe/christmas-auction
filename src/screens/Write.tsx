@@ -3,7 +3,6 @@ import type { Ctx } from '../App';
 import { backend } from '../backend';
 import { GAME_ID, RULES } from '../config';
 import { seal } from '../game';
-import { Tilt } from '../fx';
 import type { Player } from '../types';
 import { CardBack, Icon, KindIcon, PowerCard } from '../ui';
 
@@ -67,8 +66,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
         <div className="reveal-stage">
           <span className="rays" aria-hidden="true" />
           <span className="halo" aria-hidden="true" />
-          <Tilt max={14} radius={22}>
-            <div className="flip vt-card" aria-hidden="true">
+          <div className="flip vt-card" aria-hidden="true">
               <div className="flip-inner">
                 <CardBack className="flip-back" />
                 <div className={`kind-face ${kind}`}>
@@ -79,8 +77,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
                   <span className="kind-face-foot">{nice ? 'Bring joy' : 'Bring chaos'}</span>
                 </div>
               </div>
-            </div>
-          </Tilt>
+          </div>
         </div>
         <div className="phase-head">
           <h2 className="display">{nice ? 'You drew Nice!' : 'Ooh, you drew Naughty!'}</h2>
@@ -97,13 +94,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
   return (
     <div className="write">
       <div className="write-card">
-        <Tilt max={16} radius={24}>
-          <PowerCard kind={kind} num="??" title={title || 'Your card name'} text={text || 'What happens when someone uses it.'} dim={!title && !text} className="vt-card big" />
-        </Tilt>
-        <p className="write-card-note">
-          <Icon name="eye" size={16} />
-          Only you see this. Nobody will know it’s yours.
-        </p>
+        <PowerCard kind={kind} num="??" title={title || 'Your card name'} text={text || 'What happens when someone uses it.'} dim={!title && !text} className="vt-card big" />
       </div>
 
       <section className="panel write-form" aria-labelledby="write-h">

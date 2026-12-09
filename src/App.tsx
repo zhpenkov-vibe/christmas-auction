@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { backend } from './backend';
 import { EVENT_LABEL } from './config';
-import { GameError, isAdmin, newGame, pad, playerByUid } from './game';
+import { GameError, isAdmin, newGame, playerByUid } from './game';
 import type { Game } from './types';
 import { Scene } from './art';
 import { Burst, Garland, Reindeer, Snow, viewTransition } from './fx';
 import { CardBack, Icon, Stepper, type StepKey } from './ui';
+
+const HAS_VT = typeof document !== 'undefined' && 'startViewTransition' in document;
 import { Join } from './screens/Join';
 import { Draw } from './screens/Draw';
 import { Write, type Draft } from './screens/Write';
@@ -49,6 +51,13 @@ export default function App() {
   const [draft, setDraft] = useState<Draft>({ stage: 'reveal', title: '', text: '' });
   const [toastMsg, setToastMsg] = useState<{ text: string; err: boolean; key: number } | null>(null);
   const [catchAt, setCatchAt] = useState<{ x: number; y: number; key: number } | null>(null);
+  // Entrance animations play once on load. After that, view transitions alone move things between phases.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!HAS_VT) return;
+    const t = window.setTimeout(() => setSettled(true), 2200);
+    return () => window.clearTimeout(t);
+  }, []);
 
   // Refs let the live subscription know the current phase without resubscribing.
   const live = useRef({ uid, game, stage: draft.stage, view });
@@ -137,7 +146,7 @@ export default function App() {
   const withRail = !!me && phase !== 'join' && phase !== 'loading' && phase !== 'fatal';
 
   return (
-    <div className={`app phase-${phase}${withRail ? ' has-rail' : ''}`}>
+    <div className={`app phase-${phase}${withRail ? ' has-rail' : ''}${settled ? ' settled' : ''}`}>
       <Scene />
       <Snow />
       <Garland />
@@ -152,17 +161,13 @@ export default function App() {
 
       {withRail && me && (
         <aside className="rail">
+          <span className="rail-backdrop" aria-hidden="true" />
           <div className="rail-brand">
             <span className="rail-word">
               Christmas <em>Auction</em>
             </span>
             <span className="rail-date">{EVENT_LABEL}</span>
           </div>
-          <span className="chip vt-chip" title={`Elf ${pad(me.elf)}`}>
-            <span className="chip-hole" aria-hidden="true" />
-            <span className="chip-num">{pad(me.elf)}</span>
-            <span className="chip-name">{me.name}</span>
-          </span>
           <Stepper current={STEP_OF[phase]} variant="rail" />
           {admin && me.sealed && (
             <nav className="rail-nav" aria-label="Views">

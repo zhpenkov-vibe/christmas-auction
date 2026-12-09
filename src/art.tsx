@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 
 /* ------------------------------------------------------------------
  * Hand-built illustrations: a paper-cut winter night and a sleigh.
@@ -45,34 +45,15 @@ function House({ x, y, w, h, lit = true }: { x: number; y: number; w: number; h:
   );
 }
 
-/** The night: stars, moon, three paper-cut layers that drift with the pointer. */
+/** The night: stars, moon and three paper-cut layers that drift slowly on their own. */
 export function Scene() {
-  const ref = useRef<HTMLDivElement>(null);
   const stars = useMemo(() => {
     const r = rng(2412);
     return Array.from({ length: 70 }, () => ({ x: r() * 100, y: r() * 62, s: r() < 0.15 ? 3 : r() < 0.5 ? 2 : 1.4, d: r() * 4, o: 0.35 + r() * 0.6 }));
   }, []);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;
-    let raf = 0;
-    const move = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        el.style.setProperty('--mx', String((e.clientX / window.innerWidth) * 2 - 1));
-        el.style.setProperty('--my', String((e.clientY / window.innerHeight) * 2 - 1));
-      });
-    };
-    window.addEventListener('pointermove', move);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', move);
-    };
-  }, []);
-
   return (
-    <div className="scene" ref={ref} aria-hidden="true">
+    <div className="scene" aria-hidden="true">
       <div className="sky">
         {stars.map((s, i) => (
           <i key={i} className="star" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, opacity: s.o, animationDelay: `${s.d}s` }} />
