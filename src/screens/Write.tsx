@@ -39,7 +39,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
   const submit = async () => {
     if (!ready) return;
     if (ctx.game.phase !== 'open') {
-      ctx.toast('Submissions are closed. Ask Elf 01 to reopen them.', true);
+      ctx.toast('Submissions are closed.', true);
       return;
     }
     setBusy(true);

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { backend } from './backend';
-import { EVENT_LABEL, RULES } from './config';
+import { EVENT_LABEL } from './config';
 import { GameError, isAdmin, newGame, pad, playerByUid } from './game';
 import type { Game } from './types';
 import { Garland, Reindeer, Snow } from './fx';
-import { ElfTags, Icon, PowerCard, Stepper, type StepKey } from './ui';
+import { Icon, PowerCard, Stepper, type StepKey } from './ui';
 import { Join } from './screens/Join';
 import { Draw } from './screens/Draw';
 import { Write, type Draft } from './screens/Write';
@@ -126,7 +126,7 @@ export default function App() {
           <h1 className="title">
             Christmas <em>Auction</em>
           </h1>
-          <p className="lede">Write one secret power-up for our gift auction. Nobody knows who wrote what, not even the organiser.</p>
+          <p className="lede">Write one secret power-up for our gift auction. Every power-up is anonymous.</p>
           <div className={`hero-row${showPreview ? ' with-preview' : ''}`}>
             <Stepper current={step} />
             {showPreview && (
@@ -136,11 +136,6 @@ export default function App() {
               </div>
             )}
           </div>
-          {!showPreview && !loading && (
-            <div className="hero-extra">
-              <ElfTags game={g} meElf={me?.elf} />
-            </div>
-          )}
         </header>
 
         <main className="stage">
@@ -182,7 +177,7 @@ function Closed() {
   return (
     <div className="screen center">
       <h2 className="h1">Sign-up is closed</h2>
-      <p className="sub">All the power-ups are in. Ask Elf {pad(RULES.ADMIN_ELF)} if you think you should be in.</p>
+      <p className="sub">All the power-ups are in. Ask the organiser if you think you should be in.</p>
     </div>
   );
 }

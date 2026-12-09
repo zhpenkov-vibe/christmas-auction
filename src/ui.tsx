@@ -1,7 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { RULES } from './config';
-import { pad } from './game';
-import type { Game, Kind } from './types';
+import type { Kind } from './types';
 
 const PATHS = {
   gift: 'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C10 4 6 4 6 7s6 1 6 1 6 2 6-1-4-3-6 1',
@@ -60,7 +58,7 @@ export const STEPS = [
   { key: 'join', label: 'Grab a tag', hint: 'Pick an elf tag and add your name.', icon: 'tag' },
   { key: 'draw', label: 'Nice or Naughty', hint: 'Draw from 10 Nice and 4 Naughty.', icon: 'cards' },
   { key: 'write', label: 'Write it', hint: 'One power-up, anonymous.', icon: 'pencil' },
-  { key: 'sealed', label: 'Sealed', hint: 'Printed and sealed, unread.', icon: 'mail' },
+  { key: 'sealed', label: 'Sealed', hint: 'Anonymous until the auction.', icon: 'mail' },
 ] as const;
 export type StepKey = (typeof STEPS)[number]['key'];
 
@@ -81,39 +79,5 @@ export function Stepper({ current }: { current: StepKey }) {
         );
       })}
     </ol>
-  );
-}
-
-/** All 14 tags at a glance: free, joined, sealed. */
-export function ElfTags({ game, meElf, named = true }: { game: Game; meElf?: number; named?: boolean }) {
-  const sealed = Object.values(game.players).filter((p) => p.sealed).length;
-  return (
-    <div className="elf-tags">
-      <div className="elf-tags-head">
-        <span className="live-dot" aria-hidden="true" />
-        <span>
-          <strong>{sealed}</strong> of {RULES.ELVES} cards sealed
-        </span>
-      </div>
-      <ul className={`elf-tag-list${named ? '' : ' compact'}`}>
-        {Array.from({ length: RULES.ELVES }, (_, i) => {
-          const elf = i + 1;
-          const p = game.players[String(elf)];
-          const state = !p ? 'free' : p.sealed ? 'sealed' : 'joined';
-          const label = !p ? `Elf ${pad(elf)}: free` : `Elf ${pad(elf)}: ${p.name}, ${p.sealed ? 'sealed' : 'writing'}`;
-          return (
-            <li key={elf} className={`mini-tag ${state}${meElf === elf ? ' me' : ''}`} title={label} aria-label={label}>
-              <span className="mini-num">{pad(elf)}</span>
-              {named && p && <span className="mini-name">{p.name}</span>}
-              {state === 'sealed' && (
-                <span className="mini-check" aria-hidden="true">
-                  <Icon name="check" size={11} stroke={3.4} />
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
   );
 }

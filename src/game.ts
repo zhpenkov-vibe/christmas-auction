@@ -64,7 +64,7 @@ export function draw(src: Game, elf: number, rand = Math.random()): Game {
 
 export function seal(src: Game, elf: number): Game {
   const g = clone(src);
-  if (g.phase !== 'open') throw new GameError(`Submissions are closed. Ask Elf ${pad(RULES.ADMIN_ELF)} to reopen them.`);
+  if (g.phase !== 'open') throw new GameError('Submissions are closed.');
   const p = mustPlayer(g, elf);
   if (!p.kind) throw new GameError('Draw your card first.');
   p.sealed = true;

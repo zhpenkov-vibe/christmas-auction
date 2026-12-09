@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { Ctx } from '../App';
-import { EVENT_LABEL, GAME_ID, RULES } from '../config';
+import { EVENT_LABEL, GAME_ID } from '../config';
 import { pad } from '../game';
 import { Burst } from '../fx';
 import type { NewCard, Player } from '../types';
-import { ElfTags, Icon, PowerCard } from '../ui';
+import { Icon, PowerCard } from '../ui';
 import { myCardKey } from './Write';
 
 function readMyCard(uid: string): NewCard | null {
@@ -49,7 +49,7 @@ export function Done({ ctx, me }: { ctx: Ctx; me: Player }) {
       <div className="screen-head">
         <h2 className="h1">Sealed, {me.name}!</h2>
         <p className="sub">
-          Elf {pad(RULES.ADMIN_ELF)} prints every card and seals it in a numbered envelope, without reading it. See you on {EVENT_LABEL}.
+          Your power-up is in, and it’s anonymous: nobody will know you wrote it. See you on {EVENT_LABEL}.
         </p>
       </div>
 
@@ -66,10 +66,6 @@ export function Done({ ctx, me }: { ctx: Ctx; me: Player }) {
           )}
         </div>
       )}
-
-      <div className="mobile-only" style={{ alignSelf: 'stretch' }}>
-        <ElfTags game={ctx.game} meElf={me.elf} />
-      </div>
     </div>
   );
 }

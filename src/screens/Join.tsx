@@ -25,7 +25,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
     <div className="screen">
       <div className="screen-head">
         <h2 className="h1">Grab your elf tag</h2>
-        <p className="sub">{free === 0 ? 'Every tag is taken.' : `${free} of ${RULES.ELVES} still free. Elf ${pad(RULES.ADMIN_ELF)} is for the host.`}</p>
+        <p className="sub">{free === 0 ? 'Every tag is taken.' : `${free} of ${RULES.ELVES} still free.`}</p>
       </div>
 
       <div className="tags" role="group" aria-label="Elf tags">
@@ -44,7 +44,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
             >
               <span className="tag-hole" aria-hidden="true" />
               <span className="tag-num">{pad(elf)}</span>
-              <span className="tag-name">{p ? p.name : isSel ? name.trim() || 'you!' : elf === RULES.ADMIN_ELF ? 'host' : 'free'}</span>
+              <span className="tag-name">{p ? p.name : isSel ? name.trim() || 'you!' : 'free'}</span>
             </button>
           );
         })}
