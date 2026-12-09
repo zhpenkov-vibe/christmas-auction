@@ -852,3 +852,5 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
   .write-form .icon-opt { border-radius: 14px; }
   .write-form .icon-opt svg { width: 21px; height: 21px; }
 }
+.deck .card-back-seal { font-size: 12px; }
+.snowcap { top: -28px; height: 66px; overflow: visible; }

@@ -249,7 +249,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
 /** A drift of snow with icicles, sitting on top of the first dialog. */
 function SnowCap() {
   return (
-    <svg className="snowcap" viewBox="0 0 420 56" preserveAspectRatio="none" aria-hidden="true">
+    <svg className="snowcap" viewBox="0 -8 420 64" preserveAspectRatio="none" overflow="visible" aria-hidden="true">
       <path
         d="M0 30 C 20 6 60 4 90 16 C 120 2 170 0 200 14 C 236 -2 290 2 318 16 C 350 4 396 6 420 28 V40 C 404 44 392 40 380 44 C 362 48 350 40 330 44 C 300 50 280 40 252 44 C 222 48 204 40 176 44 C 150 48 128 40 104 44 C 76 48 56 40 34 44 C 20 46 10 42 0 42 Z"
         fill="#fbfeff"
