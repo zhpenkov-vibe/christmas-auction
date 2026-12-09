@@ -3,7 +3,6 @@ import type { Ctx } from '../App';
 import { EVENT_LABEL, RULES } from '../config';
 import { join, pad } from '../game';
 import { Bow, Title } from '../fx';
-import { Stepper } from '../ui';
 
 export function Join({ ctx }: { ctx: Ctx }) {
   const { game, uid, act } = ctx;
@@ -34,7 +33,6 @@ export function Join({ ctx }: { ctx: Ctx }) {
         <p className="lede">
           Pick your elf, then write one secret power-up for our gift auction. <strong>Ten are nice, four are naughty</strong>, and every one is anonymous.
         </p>
-        <Stepper current="join" variant="hero" />
       </section>
 
       <section className="panel join-panel" aria-labelledby="join-h">

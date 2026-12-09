@@ -752,29 +752,17 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
 }
 .step.todo .step-label { color: #e3eeff; }
 
-/* ---------- Draw: the deck on a card table, the pool counter beside it ---------- */
-.draw-board { position: relative; width: min(100%, 660px); display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 28px 22px 30px; border-radius: 44px;
-  background: radial-gradient(ellipse at 50% 30%, #23735a, #164c3c 75%); box-shadow: var(--clay-dark), 0 40px 70px -30px rgba(0,0,0,.7); }
-.draw-board::before { content: ''; position: absolute; inset: 12px; border-radius: 34px; border: 2px dashed rgba(247,189,69,.3); pointer-events: none; }
-.draw-board .phase-head::before { display: none; }
-.draw-table { display: flex; align-items: center; justify-content: center; gap: 30px; }
-.draw .deck-wrap { margin-top: 0; }
-.draw .pool { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 18px; padding: 16px 14px; border-radius: 24px; }
-.draw .pool-row { flex-direction: column; gap: 8px; }
-.draw .pool-label { order: -1; font-size: 13px; }
-.draw .pips { flex-direction: column; gap: 4px; }
-.draw .pip { width: 24px; height: 10px; border-radius: 4px; }
-.draw .pip.gone { transform: scaleX(.6); }
-@media (max-width: 599px) {
-  .draw-board { padding: 22px 14px 24px; border-radius: 36px; gap: 16px; }
-  .draw-board::before { inset: 9px; border-radius: 28px; }
-  .draw-table { flex-direction: column-reverse; gap: 18px; }
-  .draw .pool { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px 18px; padding: 10px 16px; }
-  .draw .pool-row { flex-direction: row; }
-  .draw .pool-label { order: 0; }
-  .draw .pips { flex-direction: row; }
-  .draw .pip { width: 9px; height: 15px; }
-  .draw .pip.gone { transform: scaleY(.6); }
+/* ---------- Draw: the Nice/Naughty counter ---------- */
+.draw .phase-head { order: -2; }
+.draw .pool { order: -1; }
+@media (min-width: 980px) {
+  .draw .pool { position: fixed; z-index: 6; right: clamp(24px, 3vw, 48px); top: 50%; translate: 0 -50%; order: 0;
+    flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 18px; padding: 18px 14px; border-radius: 26px; }
+  .draw .pool-row { flex-direction: column; gap: 8px; }
+  .draw .pool-label { order: -1; font-size: 13px; }
+  .draw .pips { flex-direction: column; gap: 4px; }
+  .draw .pip { width: 24px; height: 10px; border-radius: 4px; }
+  .draw .pip.gone { transform: scaleX(.6); }
 }
 
 /* ---------- Reveal: the word always fits its card ---------- */
@@ -815,13 +803,15 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
 .modal-present .bow { top: -42px; }
 .modal-present .modal-text { color: #d8f3e4; }
 @media (prefers-reduced-motion: reduce) { .tag.sel { transform: none; } }
-.draw-board .display { font-size: clamp(26px, 3vw, 38px); text-wrap: balance; }
-.draw-board { padding-bottom: 40px; }
-@media (min-width: 980px) { .draw-board { width: min(100%, 720px); } }
-@media (max-width: 599px) {
-  .draw-board { padding-bottom: 30px; }
-  .draw .deck { width: 196px; height: 274px; }
-  .draw .deck .c1 { transform: rotate(-8deg) translate(-16px, 6px); }
-  .draw .deck .c2 { transform: rotate(7deg) translate(15px, 5px); }
-  .draw .spark { display: none; }
+/* Bigger tags on desktop: a wider panel, larger type. */
+@media (min-width: 980px) {
+  .join { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); }
+  .tags { gap: 10px; }
+  .tag { border-radius: 19px; }
+  .tag-num { font-size: 21px; }
+  .tag-name { font-size: 11.5px; }
 }
+@media (max-width: 979px) { .tag-num { font-size: 22px; } .tag-name { font-size: 12px; } }
+/* The counter shows numbers only: green for Nice, red for Naughty. */
+.pool-label { font-family: var(--display); font-size: 16px; }
+.draw .pool-label { font-size: 16px; }

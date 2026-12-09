@@ -1,24 +1,14 @@
-import { useCallback, useState } from "react";
-import { Bow } from "../fx";
-import type { Ctx } from "../App";
-import { backend } from "../backend";
-import { GAME_ID, RULES } from "../config";
-import { seal } from "../game";
-import type { Player, When } from "../types";
-import {
-  CardBack,
-  Icon,
-  KindIcon,
-  Modal,
-  POWER_ICONS,
-  PowerCard,
-  WHEN_OPTIONS,
-  defaultIcon,
-  type PowerIcon,
-} from "../ui";
+import { useCallback, useState } from 'react';
+import { Bow } from '../fx';
+import type { Ctx } from '../App';
+import { backend } from '../backend';
+import { GAME_ID, RULES } from '../config';
+import { seal } from '../game';
+import type { Player, When } from '../types';
+import { CardBack, Icon, KindIcon, Modal, POWER_ICONS, PowerCard, WHEN_OPTIONS, defaultIcon, type PowerIcon } from '../ui';
 
 export interface Draft {
-  stage: "reveal" | "form";
+  stage: 'reveal' | 'form';
   title: string;
   text: string;
   icon?: PowerIcon;
@@ -29,23 +19,13 @@ export interface Draft {
 export const myCardKey = (uid: string) => `xa:${GAME_ID}:mycard:${uid}`;
 
 /** Phase 3 (reveal) and phase 4 (write). The same card object travels between them. */
-export function Write({
-  ctx,
-  me,
-  draft,
-  setDraft,
-}: {
-  ctx: Ctx;
-  me: Player;
-  draft: Draft;
-  setDraft: (d: Draft) => void;
-}) {
+export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draft: Draft; setDraft: (d: Draft) => void }) {
   const kind = me.kind!;
-  const nice = kind === "nice";
+  const nice = kind === 'nice';
   const [busy, setBusy] = useState(false);
   const { title, text } = draft;
   const icon = draft.icon ?? defaultIcon(kind);
-  const when: When = draft.when ?? "anytime";
+  const when: When = draft.when ?? 'anytime';
   // Sealing asks three times, each in its own festive dialog: 1 frosty, 2 gingerbread, 3 a present.
   const [confirming, setConfirming] = useState<0 | 1 | 2 | 3>(0);
   const closeConfirm = useCallback(() => setConfirming(0), []);
@@ -54,8 +34,8 @@ export function Write({
 
   const submit = async () => {
     if (!ready) return;
-    if (ctx.game.phase !== "open") {
-      ctx.toast("Submissions are closed.", true);
+    if (ctx.game.phase !== 'open') {
+      ctx.toast('Submissions are closed.', true);
       return;
     }
     setBusy(true);
@@ -83,7 +63,7 @@ export function Write({
     }
   };
 
-  if (draft.stage === "reveal") {
+  if (draft.stage === 'reveal') {
     return (
       <div className={`phase-center reveal ${kind}`}>
         <div className="reveal-stage">
@@ -96,30 +76,17 @@ export function Write({
                 <span className="kind-face-icon">
                   <KindIcon kind={kind} size={50} />
                 </span>
-                <span className="kind-face-word">
-                  {nice ? "Nice" : "Naughty"}
-                </span>
-                <span className="kind-face-foot">
-                  {nice ? "Bring joy" : "Bring chaos"}
-                </span>
+                <span className="kind-face-word">{nice ? 'Nice' : 'Naughty'}</span>
+                <span className="kind-face-foot">{nice ? 'Bring joy' : 'Bring chaos'}</span>
               </div>
             </div>
           </div>
         </div>
         <div className="phase-head">
-          <h2 className="display">
-            {nice ? "You drew Nice!" : "Ooh, you drew Naughty!"}
-          </h2>
-          <p className="sub">
-            {nice
-              ? "Write a power-up that gives the winner an edge."
-              : "Write a power-up with a sneaky catch. Lump-of-coal energy, but fun."}
-          </p>
+          <h2 className="display">{nice ? 'You drew Nice!' : 'Ooh, you drew Naughty!'}</h2>
+          <p className="sub">{nice ? 'Write a power-up that gives the winner an edge.' : 'Write a power-up with a sneaky catch. Lump-of-coal energy, but fun.'}</p>
         </div>
-        <button
-          className="btn btn-gold cta"
-          onClick={() => set({ stage: "form" })}
-        >
+        <button className="btn btn-gold cta" onClick={() => set({ stage: 'form' })}>
           Write my power-up
           <span className="btn-arrow" aria-hidden="true">
             →
@@ -132,22 +99,11 @@ export function Write({
   return (
     <div className="write">
       <div className="write-card">
-        <PowerCard
-          kind={kind}
-          num="??"
-          title={title || "Your card name"}
-          text={text || "What happens when someone uses it."}
-          dim={!title && !text}
-          icon={icon}
-          when={when}
-          className="vt-card big"
-        />
+        <PowerCard kind={kind} num="??" title={title || 'Your card name'} text={text || 'What happens when someone uses it.'} dim={!title && !text} icon={icon} when={when} className="vt-card big" />
       </div>
       <section className="panel write-form" aria-labelledby="write-h">
         <div className="panel-head stacked">
-          <span className={`pill ${nice ? "pill-nice" : "pill-naughty"}`}>
-            {nice ? "Nice" : "Naughty"} power-up
-          </span>
+          <span className={`pill ${nice ? 'pill-nice' : 'pill-naughty'}`}>{nice ? 'Nice' : 'Naughty'} power-up</span>
           <h2 id="write-h" className="h1">
             Write your card
           </h2>
@@ -156,26 +112,16 @@ export function Write({
         <label className="field">
           <span className="field-label">
             Card name
-            <span
-              className={`count${title.length > RULES.TITLE_MAX - 5 ? " warn" : ""}`}
-            >
+            <span className={`count${title.length > RULES.TITLE_MAX - 5 ? ' warn' : ''}`}>
               {title.length}/{RULES.TITLE_MAX}
             </span>
           </span>
-          <input
-            className="input"
-            value={title}
-            maxLength={RULES.TITLE_MAX}
-            placeholder={nice ? "e.g. Grinch Grab" : "e.g. Lump of Coal"}
-            onChange={(e) => set({ title: e.target.value })}
-          />
+          <input className="input" value={title} maxLength={RULES.TITLE_MAX} placeholder={nice ? 'e.g. Grinch Grab' : 'e.g. Lump of Coal'} onChange={(e) => set({ title: e.target.value })} />
         </label>
         <label className="field">
           <span className="field-label">
             What happens when it’s used?
-            <span
-              className={`count${text.length > RULES.TEXT_MAX - 15 ? " warn" : ""}`}
-            >
+            <span className={`count${text.length > RULES.TEXT_MAX - 15 ? ' warn' : ''}`}>
               {text.length}/{RULES.TEXT_MAX}
             </span>
           </span>
@@ -193,20 +139,9 @@ export function Write({
           <span className="field-label" id="icon-label">
             Card icon
           </span>
-          <div
-            className="icon-pick"
-            role="radiogroup"
-            aria-labelledby="icon-label"
-          >
+          <div className="icon-pick" role="radiogroup" aria-labelledby="icon-label">
             {POWER_ICONS.map((name) => (
-              <button
-                key={name}
-                role="radio"
-                aria-checked={icon === name}
-                aria-label={name}
-                className={`icon-opt${icon === name ? " on" : ""}`}
-                onClick={() => set({ icon: name })}
-              >
+              <button key={name} role="radio" aria-checked={icon === name} aria-label={name} className={`icon-opt${icon === name ? ' on' : ''}`} onClick={() => set({ icon: name })}>
                 <Icon name={name} size={22} stroke={2} />
               </button>
             ))}
@@ -219,26 +154,16 @@ export function Write({
           </span>
           <div className="seg" role="radiogroup" aria-labelledby="when-label">
             {WHEN_OPTIONS.map((o) => (
-              <button
-                key={o.value}
-                role="radio"
-                aria-checked={when === o.value}
-                className={`seg-opt${when === o.value ? " on" : ""}`}
-                onClick={() => set({ when: o.value })}
-              >
+              <button key={o.value} role="radio" aria-checked={when === o.value} className={`seg-opt${when === o.value ? ' on' : ''}`} onClick={() => set({ when: o.value })}>
                 {o.label}
               </button>
             ))}
           </div>
         </div>
 
-        <button
-          className="btn btn-red"
-          disabled={!ready}
-          onClick={() => setConfirming(1)}
-        >
+        <button className="btn btn-red" disabled={!ready} onClick={() => setConfirming(1)}>
           <Icon name="lock" size={20} />
-          {busy ? "Sealing…" : "Seal the envelope"}
+          {busy ? 'Sealing…' : 'Seal the envelope'}
         </button>
       </section>
       {confirming === 1 && (
@@ -253,21 +178,14 @@ export function Write({
               <button className="btn btn-ghost" onClick={closeConfirm}>
                 Keep editing
               </button>
-              <button
-                className="btn btn-red"
-                data-autofocus
-                onClick={() => setConfirming(2)}
-              >
+              <button className="btn btn-red" data-autofocus onClick={() => setConfirming(2)}>
                 <Icon name="lock" size={18} />
                 Seal it
               </button>
             </>
           }
         >
-          <p className="modal-text">
-            Once it’s sealed you can’t change it. Your card joins the pool
-            anonymously.
-          </p>
+          <p className="modal-text">Once it’s sealed you can’t change it. Your card joins the pool anonymously.</p>
         </Modal>
       )}
       {confirming === 2 && (
@@ -282,19 +200,13 @@ export function Write({
               <button className="btn btn-ghost" onClick={closeConfirm}>
                 Not yet
               </button>
-              <button
-                className="btn btn-red"
-                data-autofocus
-                onClick={() => setConfirming(3)}
-              >
+              <button className="btn btn-red" data-autofocus onClick={() => setConfirming(3)}>
                 Yes, I’m sure
               </button>
             </>
           }
         >
-          <p className="modal-text">
-            Gingerbread-house-foundation sure? No take-backs.
-          </p>
+          <p className="modal-text">Gingerbread-house-foundation sure? No take-backs.</p>
         </Modal>
       )}
       {confirming === 3 && (
@@ -309,22 +221,15 @@ export function Write({
               <button className="btn btn-ghost" onClick={closeConfirm}>
                 Wait
               </button>
-              <button
-                className="btn btn-gold"
-                data-autofocus
-                onClick={submit}
-                disabled={busy}
-              >
+              <button className="btn btn-gold" data-autofocus onClick={submit} disabled={busy}>
                 OK
               </button>
             </>
           }
         >
-          <p className="modal-text">
-            Last one, promise. Then it’s wrapped and gone.
-          </p>
+          <p className="modal-text">Last one, promise. Then it’s wrapped and gone.</p>
         </Modal>
-      )}{" "}
+      )}{' '}
     </div>
   );
 }
@@ -332,12 +237,7 @@ export function Write({
 /** A drift of snow with icicles, sitting on top of the first dialog. */
 function SnowCap() {
   return (
-    <svg
-      className="snowcap"
-      viewBox="0 0 420 56"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
+    <svg className="snowcap" viewBox="0 0 420 56" preserveAspectRatio="none" aria-hidden="true">
       <path
         d="M0 30 C 20 6 60 4 90 16 C 120 2 170 0 200 14 C 236 -2 290 2 318 16 C 350 4 396 6 420 28 V40 C 404 44 392 40 380 44 C 362 48 350 40 330 44 C 300 50 280 40 252 44 C 222 48 204 40 176 44 C 150 48 128 40 104 44 C 76 48 56 40 34 44 C 20 46 10 42 0 42 Z"
         fill="#fbfeff"
@@ -347,11 +247,7 @@ function SnowCap() {
         fill="#d4e8f5"
       />
       {[38, 92, 150, 212, 270, 334, 386].map((x, i) => (
-        <path
-          key={x}
-          d={`M${x - 5} 44 L${x + 5} 44 L${x} ${54 - (i % 3) * 3} Z`}
-          fill="#e3f3ff"
-        />
+        <path key={x} d={`M${x - 5} 44 L${x + 5} 44 L${x} ${54 - (i % 3) * 3} Z`} fill="#e3f3ff" />
       ))}
     </svg>
   );
@@ -361,9 +257,9 @@ function SnowCap() {
 function Gumdrops() {
   return (
     <span className="gumdrops" aria-hidden="true">
-      <i style={{ background: "#e0344a" }} />
-      <i style={{ background: "#19a35c" }} />
-      <i style={{ background: "#f7bd45" }} />
+      <i style={{ background: '#e0344a' }} />
+      <i style={{ background: '#19a35c' }} />
+      <i style={{ background: '#f7bd45' }} />
     </span>
   );
 }
