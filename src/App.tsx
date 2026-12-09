@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { backend } from './backend';
-import { RULES } from './config';
+import { EVENT_LABEL, RULES } from './config';
 import { GameError, isAdmin, newGame, pad, playerByUid } from './game';
 import type { Game } from './types';
-import { Icon, Stripe } from './ui';
+import { Garland, Reindeer, Snow } from './fx';
+import { ElfTags, Icon, PowerCard, Stepper, type StepKey } from './ui';
 import { Join } from './screens/Join';
 import { Draw } from './screens/Draw';
-import { Write } from './screens/Write';
+import { Write, type Draft } from './screens/Write';
 import { Done } from './screens/Done';
 import { Admin } from './screens/Admin';
 
@@ -19,13 +20,14 @@ export interface Ctx {
   toast: (msg: string, err?: boolean) => void;
 }
 
-type Tab = 'card' | 'admin';
+const CATCH_LINES = ['Ho ho ho! You caught the sleigh.', 'Nice catch, elf!', 'The reindeer say hi.', 'Sleigh spotted. Santa owes you one.', 'Whoosh! Good reflexes.'];
 
 export default function App() {
   const [uid, setUid] = useState<string | null>(null);
   const [game, setGame] = useState<Game | null | undefined>(undefined);
   const [fatal, setFatal] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>('admin');
+  const [view, setView] = useState<'card' | 'admin'>('admin');
+  const [draft, setDraft] = useState<Draft>({ stage: 'reveal', title: '', text: '' });
   const [toastMsg, setToastMsg] = useState<{ text: string; err: boolean; key: number } | null>(null);
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export default function App() {
   const toast = useCallback((text: string, err = false) => {
     window.clearTimeout(toastTimer.current);
     setToastMsg({ text, err, key: Date.now() });
-    toastTimer.current = window.setTimeout(() => setToastMsg(null), 3000);
+    toastTimer.current = window.setTimeout(() => setToastMsg(null), 3200);
   }, []);
 
   const act = useCallback(
@@ -60,23 +62,27 @@ export default function App() {
   const me = playerByUid(g, uid);
   const admin = isAdmin(g, uid);
   const ctx: Ctx | null = uid ? { game: g, uid, admin, act, toast } : null;
+  const loading = !fatal && (!ctx || game === undefined);
+
+  const step: StepKey = !me ? 'join' : !me.kind ? 'draw' : !me.sealed ? (draft.stage === 'reveal' ? 'draw' : 'write') : 'sealed';
 
   let screen: React.ReactNode;
-  let showTabs = false;
   if (fatal) {
     screen = (
-      <div className="loading">
-        <p className="h2">Oh no, the sleigh is stuck</p>
+      <div className="screen center">
+        <h2 className="h1">Oh no, the sleigh is stuck</h2>
         <p className="sub">{fatal}</p>
         <button className="btn btn-gold" onClick={() => window.location.reload()}>
           Try again
         </button>
       </div>
     );
-  } else if (!ctx || game === undefined) {
+  } else if (loading || !ctx) {
     screen = (
-      <div className="loading">
-        <span className="deck-back" style={{ width: 120, height: 168, borderWidth: 6 }} aria-hidden="true" />
+      <div className="screen center" style={{ minHeight: 360, justifyContent: 'center' }}>
+        <div className="card-back loading-card" aria-hidden="true">
+          <span className="card-back-seal" />
+        </div>
         <p className="sub">Warming up the sleigh…</p>
       </div>
     );
@@ -85,54 +91,82 @@ export default function App() {
   } else if (!me.kind) {
     screen = <Draw ctx={ctx} me={me} />;
   } else if (!me.sealed) {
-    screen = <Write ctx={ctx} me={me} />;
-  } else if (admin) {
-    showTabs = true;
-    screen = tab === 'admin' ? <Admin ctx={ctx} /> : <Done ctx={ctx} me={me} />;
+    screen = <Write ctx={ctx} me={me} draft={draft} setDraft={setDraft} />;
+  } else if (admin && view === 'admin') {
+    screen = <Admin ctx={ctx} />;
   } else {
     screen = <Done ctx={ctx} me={me} />;
   }
 
+  const showPreview = step === 'write' && me?.kind;
+
   return (
-    <div className="app">
-      <Stripe />
+    <div className="page">
+      <Snow />
+      <Garland />
+      <Reindeer onCatch={() => toast(CATCH_LINES[Math.floor(Math.random() * CATCH_LINES.length)])} />
+
+      <div className="shell">
+        <header className="hero">
+          <div className="hero-top">
+            <span className="eyebrow">Secret Santa · {EVENT_LABEL}</span>
+            {me && (
+              <span className="chip" title={`Elf ${pad(me.elf)}`}>
+                <span className="chip-hole" aria-hidden="true" />
+                <span className="chip-num">{pad(me.elf)}</span>
+                <span className="chip-name">{me.name}</span>
+                {admin && (
+                  <span className="chip-crown" aria-label="Organiser">
+                    <Icon name="crown" size={14} stroke={2.4} />
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
+          <h1 className="title">
+            Christmas <em>Auction</em>
+          </h1>
+          <p className="lede">Write one secret power-up for our gift auction. Nobody knows who wrote what, not even the organiser.</p>
+          <div className={`hero-row${showPreview ? ' with-preview' : ''}`}>
+            <Stepper current={step} />
+            {showPreview && (
+              <div className="hero-extra hero-preview">
+                <span className="hero-preview-label">Live preview</span>
+                <PowerCard kind={me!.kind!} num="??" title={draft.title || 'Your card name'} text={draft.text || 'What happens when someone uses it.'} dim={!draft.title && !draft.text} className="float" />
+              </div>
+            )}
+          </div>
+          {!showPreview && !loading && (
+            <div className="hero-extra">
+              <ElfTags game={g} meElf={me?.elf} />
+            </div>
+          )}
+        </header>
+
+        <main className="stage">
+          {me?.sealed && admin && (
+            <div className="seg" role="tablist" aria-label="View">
+              <button role="tab" aria-selected={view === 'card'} onClick={() => setView('card')}>
+                <Icon name="mail" size={18} />
+                My card
+              </button>
+              <button role="tab" aria-selected={view === 'admin'} onClick={() => setView('admin')}>
+                <Icon name="crown" size={18} />
+                Organiser
+              </button>
+            </div>
+          )}
+          <div className="stage-card">{screen}</div>
+        </main>
+      </div>
+
       {backend.mode === 'demo' && (
-        <div className="demo-bar">
-          <span>Demo mode · syncs between tabs in this browser</span>
+        <div className="demo-pill">
+          <span>Demo mode</span>
           <a href={`?player=${Math.random().toString(36).slice(2, 7)}`} target="_blank" rel="noopener">
-            + new elf tab
+            + elf tab
           </a>
         </div>
-      )}
-      {me && (me.kind || me.sealed) && (
-        <div className="topbar">
-          <span className="chip">
-            <span className="hole" />
-            <span className="num">{pad(me.elf)}</span>
-            <span className="nm">{me.name}</span>
-          </span>
-          {admin && (
-            <span className="admin-badge">
-              <Icon name="crown" size={14} />
-              ADMIN
-            </span>
-          )}
-        </div>
-      )}
-
-      {screen}
-
-      {showTabs && (
-        <nav className="tabbar" aria-label="Main">
-          <button className="tab" aria-current={tab === 'card' ? 'page' : undefined} onClick={() => setTab('card')}>
-            <Icon name="mail" />
-            My card
-          </button>
-          <button className="tab" aria-current={tab === 'admin' ? 'page' : undefined} onClick={() => setTab('admin')}>
-            <Icon name="crown" />
-            Admin
-          </button>
-        </nav>
       )}
 
       {toastMsg && (
@@ -146,9 +180,8 @@ export default function App() {
 
 function Closed() {
   return (
-    <div className="scroll center" style={{ justifyContent: 'center' }}>
-      <p className="eyebrow">Christmas Auction</p>
-      <p className="h1">Sign-up is closed</p>
+    <div className="screen center">
+      <h2 className="h1">Sign-up is closed</h2>
       <p className="sub">All the power-ups are in. Ask Elf {pad(RULES.ADMIN_ELF)} if you think you should be in.</p>
     </div>
   );

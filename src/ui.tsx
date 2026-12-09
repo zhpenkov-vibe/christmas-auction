@@ -1,32 +1,28 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import type { Kind } from './types';
+import type { CSSProperties, ReactNode } from 'react';
+import { RULES } from './config';
+import { pad } from './game';
+import type { Game, Kind } from './types';
 
 const PATHS = {
   gift: 'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C10 4 6 4 6 7s6 1 6 1 6 2 6-1-4-3-6 1',
   star: 'M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z',
   coal: 'M5 15l3-7 5-2 5 4 1 6-6 3-6-1z',
-  home: 'M3 11l9-7 9 7v9H3zM9 20v-6h6v6',
-  gavel: 'M14 4l6 6M10 8l6 6M12 6l-6 6 4 4 6-6M8 14l-5 5',
-  cards: 'M8 3h11v15H8zM5 6v15h11',
   crown: 'M3 8l4 4 5-7 5 7 4-4-2 11H5z',
   mail: 'M3 6h18v12H3zM3 6l9 7 9-7',
-  arrow: 'M5 12h14M13 6l6 6-6 6',
+  tag: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01',
+  cards: 'M8 3h11v15H8zM5 6v15h11',
   pencil: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  printer: 'M6 9V3h12v6M6 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-2M7 14h10v7H7z',
+  lock: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11',
 } as const;
 
-export type IconName = keyof typeof PATHS | 'coin';
+export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 22, stroke = 2, color = 'currentColor' }: { name: IconName; size?: number; stroke?: number; color?: string }) {
+export function Icon({ name, size = 22, stroke = 2 }: { name: IconName; size?: number; stroke?: number }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
-      {name === 'coin' ? (
-        <>
-          <circle cx="12" cy="12" r="9" />
-          <circle cx="12" cy="12" r="5" />
-        </>
-      ) : (
-        <path d={PATHS[name]} />
-      )}
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
+      <path d={PATHS[name]} />
     </svg>
   );
 }
@@ -35,124 +31,89 @@ export function KindIcon({ kind, size = 32 }: { kind: Kind; size?: number }) {
   return <Icon name={kind === 'nice' ? 'star' : 'coal'} size={size} stroke={1.8} />;
 }
 
-export function Stripe() {
-  return <div className="stripe" aria-hidden="true" />;
-}
-
-export function GiftBox({ n, mini = false, bob = false }: { n?: number; mini?: boolean; bob?: boolean }) {
+export function PowerCard({ kind, title, text, num, dim, style, className = '' }: { kind: Kind; title: string; text: string; num?: string; dim?: boolean; style?: CSSProperties; className?: string }) {
   return (
-    <div className={`gift${mini ? ' mini' : ''}${bob ? ' bob' : ''}`} aria-hidden="true">
-      <div className="box" />
-      <div className="lid" />
-      <div className="rib" />
-      {!mini && (
-        <>
-          <div className="bow l" />
-          <div className="bow r" />
-        </>
-      )}
-      {!mini && n !== undefined && <div className="label">#{n}</div>}
-    </div>
-  );
-}
-
-export function Envelope({ n, onClick, label }: { n?: number; onClick?: () => void; label?: string }) {
-  const inner = (
-    <span>
-      <span className="wax">?</span>
-      {label && <span style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 13 }}>{label}</span>}
-      {n !== undefined && <span className="no">#{n}</span>}
-    </span>
-  );
-  if (onClick)
-    return (
-      <button type="button" className="envelope" onClick={onClick} aria-label="Break the seal" style={{ animation: 'wiggle 1.8s ease-in-out infinite' }}>
-        {inner}
-      </button>
-    );
-  return (
-    <div className="envelope bob" aria-hidden="true">
-      {inner}
-    </div>
-  );
-}
-
-export function PowerCard({
-  kind,
-  title,
-  text,
-  num,
-  foot,
-  onClick,
-  dim,
-  style,
-}: {
-  kind: Kind;
-  title: string;
-  text: string;
-  num?: string;
-  foot?: ReactNode;
-  onClick?: () => void;
-  dim?: boolean;
-  style?: React.CSSProperties;
-}) {
-  const body = (
-    <>
-      <span className="top">
-        <span>{num ? `No. ${num}` : ''}</span>
-        <span className={`pill ${kind === 'nice' ? 'pill-nice' : 'pill-naughty'}`} style={{ padding: '3px 8px', fontSize: 10 }}>
-          {kind === 'nice' ? 'NICE' : 'NAUGHTY'}
-        </span>
+    <div className={`pcard ${kind}${dim ? ' dim' : ''} ${className}`} style={style}>
+      <span className="pcard-top">
+        <span>{num ? `No. ${num}` : 'Power-up'}</span>
+        <span className={`pill ${kind === 'nice' ? 'pill-nice' : 'pill-naughty'}`}>{kind === 'nice' ? 'Nice' : 'Naughty'}</span>
       </span>
-      <span className="ic">
+      <span className="pcard-icon">
         <KindIcon kind={kind} />
       </span>
-      <span className="t">{title}</span>
-      <span className="d">{text}</span>
-      {foot && <span className="foot">{foot}</span>}
-    </>
-  );
-  const cls = `pcard ${kind}${dim ? ' dim' : ''}`;
-  if (onClick)
-    return (
-      <button type="button" className={cls} onClick={onClick} aria-label={`Use ${title}`} style={style}>
-        {body}
-      </button>
-    );
-  return (
-    <div className={cls} style={style}>
-      {body}
+      <span className="pcard-title">{title}</span>
+      <span className="pcard-text">{text}</span>
     </div>
   );
 }
 
-export function Confetti() {
-  const colors = ['#D7263D', '#F4B740', '#FFF6E5', '#8FD9B0'];
+/** The striped back of a card. */
+export function CardBack({ children, style }: { children?: ReactNode; style?: CSSProperties }) {
   return (
-    <div className="confetti" aria-hidden="true">
-      {Array.from({ length: 22 }, (_, i) => (
-        <i
-          key={i}
-          style={{
-            left: `${(i * 37) % 100}%`,
-            width: 6 + (i % 3) * 3,
-            height: 10 + (i % 4) * 3,
-            background: colors[i % 4],
-            animationDuration: `${4 + (i % 5)}s`,
-            animationDelay: `${-((i * 0.7) % 5)}s`,
-          }}
-        />
-      ))}
+    <div className="card-back" style={style}>
+      <span className="card-back-seal">{children}</span>
     </div>
   );
 }
 
-/** Re-render every `ms` so countdowns move. */
-export function useNow(ms = 250) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), ms);
-    return () => clearInterval(t);
-  }, [ms]);
-  return now;
+export const STEPS = [
+  { key: 'join', label: 'Grab a tag', hint: 'Pick an elf tag and add your name.', icon: 'tag' },
+  { key: 'draw', label: 'Nice or Naughty', hint: 'Draw from 10 Nice and 4 Naughty.', icon: 'cards' },
+  { key: 'write', label: 'Write it', hint: 'One power-up, anonymous.', icon: 'pencil' },
+  { key: 'sealed', label: 'Sealed', hint: 'Printed and sealed, unread.', icon: 'mail' },
+] as const;
+export type StepKey = (typeof STEPS)[number]['key'];
+
+export function Stepper({ current }: { current: StepKey }) {
+  const at = STEPS.findIndex((s) => s.key === current);
+  return (
+    <ol className="stepper" aria-label="Your progress">
+      {STEPS.map((s, i) => {
+        const state = i < at || current === 'sealed' ? 'done' : i === at ? 'now' : 'todo';
+        return (
+          <li key={s.key} className={`step ${state}`} aria-current={state === 'now' ? 'step' : undefined}>
+            <span className="step-dot">{state === 'done' ? <Icon name="check" size={16} stroke={3} /> : <Icon name={s.icon} size={16} stroke={2.2} />}</span>
+            <span className="step-text">
+              <span className="step-label">{s.label}</span>
+              <span className="step-hint">{s.hint}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** All 14 tags at a glance: free, joined, sealed. */
+export function ElfTags({ game, meElf, named = true }: { game: Game; meElf?: number; named?: boolean }) {
+  const sealed = Object.values(game.players).filter((p) => p.sealed).length;
+  return (
+    <div className="elf-tags">
+      <div className="elf-tags-head">
+        <span className="live-dot" aria-hidden="true" />
+        <span>
+          <strong>{sealed}</strong> of {RULES.ELVES} cards sealed
+        </span>
+      </div>
+      <ul className={`elf-tag-list${named ? '' : ' compact'}`}>
+        {Array.from({ length: RULES.ELVES }, (_, i) => {
+          const elf = i + 1;
+          const p = game.players[String(elf)];
+          const state = !p ? 'free' : p.sealed ? 'sealed' : 'joined';
+          const label = !p ? `Elf ${pad(elf)}: free` : `Elf ${pad(elf)}: ${p.name}, ${p.sealed ? 'sealed' : 'writing'}`;
+          return (
+            <li key={elf} className={`mini-tag ${state}${meElf === elf ? ' me' : ''}`} title={label} aria-label={label}>
+              <span className="mini-num">{pad(elf)}</span>
+              {named && p && <span className="mini-name">{p.name}</span>}
+              {state === 'sealed' && (
+                <span className="mini-check" aria-hidden="true">
+                  <Icon name="check" size={11} stroke={3.4} />
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
 }

@@ -4,7 +4,13 @@ import { backend } from '../backend';
 import { GAME_ID, RULES } from '../config';
 import { seal } from '../game';
 import type { Player } from '../types';
-import { Icon, KindIcon, PowerCard } from '../ui';
+import { CardBack, Icon, KindIcon, PowerCard } from '../ui';
+
+export interface Draft {
+  stage: 'reveal' | 'form';
+  title: string;
+  text: string;
+}
 
 const IDEAS = {
   nice: [
@@ -22,14 +28,13 @@ const IDEAS = {
 /** The author keeps a copy of their own card on their phone only, so they can look back at it. */
 export const myCardKey = (uid: string) => `xa:${GAME_ID}:mycard:${uid}`;
 
-export function Write({ ctx, me }: { ctx: Ctx; me: Player }) {
+export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draft: Draft; setDraft: (d: Draft) => void }) {
   const kind = me.kind!;
   const nice = kind === 'nice';
-  const [stage, setStage] = useState<'reveal' | 'form'>('reveal');
-  const [title, setTitle] = useState('');
-  const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const { title, text } = draft;
   const ready = title.trim().length > 0 && text.trim().length > 0 && !busy;
+  const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
 
   const submit = async () => {
     if (!ready) return;
@@ -53,24 +58,25 @@ export function Write({ ctx, me }: { ctx: Ctx; me: Player }) {
     setBusy(false);
   };
 
-  if (stage === 'reveal') {
+  if (draft.stage === 'reveal') {
     return (
-      <div className="scroll center">
-        <span className="small" style={{ fontWeight: 700 }}>Step 2 of 3</span>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <h1 className="h1">{nice ? 'You got Nice!' : 'Ooh, Naughty!'}</h1>
-          <p className="sub">Nobody will know you wrote it. Your card is printed and sealed without anyone reading it.</p>
+      <div className="screen center">
+        <div className="flip" aria-hidden="true">
+          <div className="flip-inner">
+            <CardBack style={{ position: 'absolute', inset: 0 }} />
+            <div className={`kind-face ${kind}`}>
+              <span className="kind-face-icon">
+                <KindIcon kind={kind} size={46} />
+              </span>
+              <span className="kind-face-word">{nice ? 'Nice' : 'Naughty'}</span>
+            </div>
+          </div>
         </div>
-        <div className={`big-kind ${kind}`}>
-          <span className="icon-wrap" style={{ color: nice ? 'var(--green)' : 'var(--ember)' }}>
-            <KindIcon kind={kind} size={46} />
-          </span>
-          <span className="word">{nice ? 'NICE' : 'NAUGHTY'}</span>
-          <span style={{ fontSize: 15, lineHeight: 1.45 }}>
-            {nice ? 'Write a power-up that gives the winner an advantage.' : 'Write a power-up with a sneaky catch. Lump-of-coal energy, but fun.'}
-          </span>
+        <div className="screen-head">
+          <h2 className="h1">{nice ? 'You got Nice!' : 'Ooh, Naughty!'}</h2>
+          <p className="sub">{nice ? 'Write a power-up that gives the winner an edge.' : 'Write a power-up with a sneaky catch. Lump-of-coal energy, but fun.'}</p>
         </div>
-        <button className="btn btn-gold" onClick={() => setStage('form')}>
+        <button className="btn btn-gold" onClick={() => set({ stage: 'form' })}>
           Write my power-up
         </button>
       </div>
@@ -78,70 +84,49 @@ export function Write({ ctx, me }: { ctx: Ctx; me: Player }) {
   }
 
   return (
-    <div className="scroll">
-      <div className="row">
-        <span className={`pill ${nice ? 'pill-nice' : 'pill-naughty'}`}>{nice ? 'NICE' : 'NAUGHTY'} POWER-UP</span>
-        <span className="small" style={{ fontWeight: 700 }}>Step 3 of 3</span>
+    <div className="screen">
+      <div className="screen-head">
+        <span className={`pill ${nice ? 'pill-nice' : 'pill-naughty'}`}>{nice ? 'Nice' : 'Naughty'} power-up</span>
+        <h2 className="h1">Write your card</h2>
       </div>
-      <h1 className="h1" style={{ fontSize: 22 }}>Write your card</h1>
 
-      <PowerCard
-        kind={kind}
-        num="??"
-        title={title || 'Your card name'}
-        text={text || 'What happens when someone uses it.'}
-        dim={!title && !text}
-        style={{ alignSelf: 'center', width: 210, minHeight: 270, rotate: '-2deg' }}
-      />
+      <PowerCard kind={kind} num="??" title={title || 'Your card name'} text={text || 'What happens when someone uses it.'} dim={!title && !text} className="inline-preview" />
 
       <label className="field">
-        <span className="row">
-          <span style={{ fontWeight: 700 }}>Card name</span>
-          <span>
+        <span className="field-label">
+          Card name
+          <span className="count">
             {title.length}/{RULES.TITLE_MAX}
           </span>
         </span>
-        <input className="input" value={title} maxLength={RULES.TITLE_MAX} placeholder="e.g. Grinch Grab" onChange={(e) => setTitle(e.target.value)} />
+        <input className="input" value={title} maxLength={RULES.TITLE_MAX} placeholder={nice ? 'e.g. Grinch Grab' : 'e.g. Lump of Coal'} onChange={(e) => set({ title: e.target.value })} />
       </label>
       <label className="field">
-        <span className="row">
-          <span style={{ fontWeight: 700 }}>What happens when it’s used?</span>
-          <span>
+        <span className="field-label">
+          What happens when it’s used?
+          <span className="count">
             {text.length}/{RULES.TEXT_MAX}
           </span>
         </span>
-        <textarea className="input" value={text} maxLength={RULES.TEXT_MAX} rows={3} placeholder="e.g. Steal any gift that has already been opened." onChange={(e) => setText(e.target.value)} />
+        <textarea className="input" value={text} maxLength={RULES.TEXT_MAX} rows={3} placeholder="Keep it doable in the room: swap, steal, skip a round, open a gift…" onChange={(e) => set({ text: e.target.value })} />
       </label>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span className="small" style={{ fontWeight: 700 }}>Stuck? Borrow an idea</span>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <div className="ideas">
+        <span className="field-label">Need a spark?</span>
+        <div className="ideas-row">
           {IDEAS[kind].map(([t, d]) => (
-            <button key={t} className="idea" onClick={() => { setTitle(t); setText(d); }}>
+            <button key={t} className="idea" onClick={() => set({ title: t, text: d })}>
               {t}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="panel" style={{ borderStyle: 'dashed', borderColor: 'rgba(244,183,64,.6)', gap: 6 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gold)' }}>Guidelines</span>
-        <span className="small" style={{ lineHeight: 1.45 }}>
-          Keep it doable in the room: swaps, steals, sitting out a round, opening someone’s gift, gaining or losing coins. Keep it kind, and short enough to read out loud.
-        </span>
-      </div>
-
-      {ready ? (
-        <button className="btn btn-red" onClick={submit}>
-          <Icon name="mail" size={20} />
-          Seal the envelope
-        </button>
-      ) : (
-        <button className="btn btn-dashed" disabled>
-          {busy ? 'Sealing…' : 'Fill in both fields to seal it'}
-        </button>
-      )}
-      <p className="small" style={{ textAlign: 'center' }}>Once sealed, it can’t be changed. It goes into the pool anonymously.</p>
+      <button className="btn btn-red" disabled={!ready} onClick={submit}>
+        <Icon name="lock" size={20} />
+        {busy ? 'Sealing…' : 'Seal the envelope'}
+      </button>
+      <p className="fine">Once sealed it can’t be changed. It joins the pool anonymously.</p>
     </div>
   );
 }

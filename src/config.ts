@@ -9,6 +9,9 @@ import type { FirebaseOptions } from 'firebase/app';
  */
 export const firebaseConfig: FirebaseOptions | null = null;
 
+/** Shown in the header. */
+export const EVENT_LABEL = '17 Dec · 13:00';
+
 export const RULES = {
   /** Number of elf tags / players. */
   ELVES: 14,

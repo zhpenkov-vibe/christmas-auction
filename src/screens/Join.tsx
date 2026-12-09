@@ -9,7 +9,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const joined = Object.keys(game.players).length;
+  const free = RULES.ELVES - Object.keys(game.players).length;
   const selTaken = sel !== null && !!game.players[String(sel)];
   const canJoin = sel !== null && !selTaken && name.trim().length > 0 && !busy;
 
@@ -22,82 +22,51 @@ export function Join({ ctx }: { ctx: Ctx }) {
   };
 
   return (
-    <div className="scroll">
-      <div>
-        <p className="eyebrow">Secret Santa · power-up cards</p>
-        <h1 className="title">
-          Christmas <em>Auction</em>
-        </h1>
-      </div>
-      <p className="sub">
-        Grab an elf tag, find out if you’re writing a <strong style={{ color: '#8fd9b0' }}>Nice</strong> or a{' '}
-        <strong style={{ color: 'var(--ember)' }}>Naughty</strong> power-up, and write it. Nobody sees it until it’s printed, sealed and won at the auction.
-      </p>
-
-      <div className="panel">
-        <div className="row">
-          <span className="live">
-            <span className="dot" />
-            Live
-          </span>
-          <span style={{ fontSize: 15, fontWeight: 700 }}>
-            {joined} of {RULES.ELVES} elves joined
-          </span>
-        </div>
-        <div className="bar">
-          <div style={{ width: `${Math.round((joined / RULES.ELVES) * 100)}%` }} />
-        </div>
-        <span className="small">
-          {RULES.ELVES - joined} tags still free · Elf {pad(RULES.ADMIN_ELF)} is the organiser
-        </span>
+    <div className="screen">
+      <div className="screen-head">
+        <h2 className="h1">Grab your elf tag</h2>
+        <p className="sub">{free === 0 ? 'Every tag is taken.' : `${free} of ${RULES.ELVES} still free. Elf ${pad(RULES.ADMIN_ELF)} is for the host.`}</p>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <h2 className="h2">Pick your elf tag</h2>
-        <div className="tags">
-          {Array.from({ length: RULES.ELVES }, (_, i) => {
-            const elf = i + 1;
-            const p = game.players[String(elf)];
-            const isSel = sel === elf && !p;
-            return (
-              <button
-                key={elf}
-                className={`tag${p ? ' taken' : ''}${isSel ? ' sel' : ''}`}
-                disabled={!!p}
-                aria-pressed={isSel}
-                aria-label={p ? `Elf ${pad(elf)}, taken by ${p.name}` : `Elf ${pad(elf)}, free`}
-                onClick={() => setSel(isSel ? null : elf)}
-              >
-                <span className="num">{pad(elf)}</span>
-                <span className="nm">{p ? p.name : isSel ? name || 'you' : elf === RULES.ADMIN_ELF ? 'organiser' : 'free'}</span>
-              </button>
-            );
-          })}
-        </div>
+      <div className="tags" role="group" aria-label="Elf tags">
+        {Array.from({ length: RULES.ELVES }, (_, i) => {
+          const elf = i + 1;
+          const p = game.players[String(elf)];
+          const isSel = sel === elf && !p;
+          return (
+            <button
+              key={elf}
+              className={`tag${p ? ' taken' : ''}${isSel ? ' sel' : ''}`}
+              disabled={!!p}
+              aria-pressed={isSel}
+              aria-label={p ? `Elf ${pad(elf)}, taken by ${p.name}` : `Elf ${pad(elf)}, free`}
+              onClick={() => setSel(isSel ? null : elf)}
+            >
+              <span className="tag-hole" aria-hidden="true" />
+              <span className="tag-num">{pad(elf)}</span>
+              <span className="tag-name">{p ? p.name : isSel ? name.trim() || 'you!' : elf === RULES.ADMIN_ELF ? 'host' : 'free'}</span>
+            </button>
+          );
+        })}
       </div>
 
       <label className="field">
-        <span>Your name on the tag</span>
+        <span className="field-label">Your name on the tag</span>
         <input
           className="input hand"
           value={name}
           maxLength={14}
           placeholder="e.g. Стефи"
           autoComplete="given-name"
+          enterKeyHint="go"
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && submit()}
         />
       </label>
 
-      {canJoin ? (
-        <button className="btn btn-red" onClick={submit}>
-          Join as Elf {pad(sel!)}
-        </button>
-      ) : (
-        <button className="btn btn-dashed" disabled>
-          {busy ? 'Joining…' : sel === null || selTaken ? 'Pick a free tag first' : 'Now write your name'}
-        </button>
-      )}
+      <button className="btn btn-red" disabled={!canJoin} onClick={submit}>
+        {busy ? 'Joining…' : canJoin ? `Join as Elf ${pad(sel!)}` : sel === null || selTaken ? 'Pick a free tag' : 'Add your name'}
+      </button>
     </div>
   );
 }
