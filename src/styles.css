@@ -828,3 +828,27 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
 @media (min-width: 980px) and (max-height: 860px) {
   .has-rail .stage:has(> .phase-center.draw) { padding-top: 66px; }
 }
+
+/* ---------- Round 11 ---------- */
+.modal { min-height: 270px; }
+.modal-present { padding-top: 66px; }
+/* "This one?" bubble above the Okay button. */
+.tip-anchor { position: relative; display: grid; }
+.tip { position: absolute; left: 50%; bottom: calc(100% + 12px); translate: -50% 0; padding: 8px 14px; border-radius: 14px; white-space: nowrap;
+  font-weight: 800; font-size: 14px; color: var(--ink); background: linear-gradient(160deg, #fffaf0, #f6e8cd); box-shadow: var(--clay-light);
+  animation: tipIn .45s var(--ease-pop) both; pointer-events: none; }
+.tip::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -7px; border: 7px solid transparent; border-top-color: #f6e8cd; }
+@keyframes tipIn { from { opacity: 0; transform: translateY(6px) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .tip { animation: none; } }
+
+@media (min-width: 980px) {
+  /* Home: the hero text starts level with the top of the elf panel. */
+  .join { align-items: start; }
+  .join-hero { padding-top: 0; }
+  /* Write: a wider form so the 12 icon buttons are bigger. */
+  .write { grid-template-columns: minmax(250px, 1fr) minmax(0, 610px); gap: clamp(32px, 4vw, 80px); }
+  .write-form { max-width: 610px; }
+  .write-form .icon-pick { gap: 6px; }
+  .write-form .icon-opt { border-radius: 14px; }
+  .write-form .icon-opt svg { width: 21px; height: 21px; }
+}

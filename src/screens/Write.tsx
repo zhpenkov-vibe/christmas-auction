@@ -28,7 +28,11 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
   const when: When = draft.when ?? 'anytime';
   // Sealing asks three times, each in its own festive dialog: 1 frosty, 2 gingerbread, 3 a present.
   const [confirming, setConfirming] = useState<0 | 1 | 2 | 3>(0);
-  const closeConfirm = useCallback(() => setConfirming(0), []);
+  const [nudged, setNudged] = useState(false);
+  const closeConfirm = useCallback(() => {
+    setConfirming(0);
+    setNudged(false);
+  }, []);
   const ready = title.trim().length > 0 && text.trim().length > 0 && !busy;
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
 
@@ -214,14 +218,22 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
           key="present"
           variant="present"
           deco={<Bow />}
-          title="Press OK one more time"
+          title="Press “Okay” one more time"
           onClose={closeConfirm}
           actions={
             <>
-              <button className="btn btn-gold" data-autofocus onClick={submit} disabled={busy}>
-                Okay
-              </button>
-              <button className="btn btn-ghost" onClick={closeConfirm}>
+              <span className="tip-anchor">
+                <button className="btn btn-gold" data-autofocus onClick={submit} disabled={busy} aria-describedby={nudged ? 'okay-tip' : undefined}>
+                  Okay
+                </button>
+                {nudged && (
+                  <span className="tip" id="okay-tip" role="status">
+                    This one?
+                  </span>
+                )}
+              </span>
+              {/* The first "Not okay" only points at "Okay"; the second one really goes back. */}
+              <button className="btn btn-ghost" onClick={() => (nudged ? closeConfirm() : setNudged(true))}>
                 Not okay
               </button>
             </>
@@ -229,7 +241,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
         >
           <p className="modal-text">Last one, promise. Then it’s wrapped and gone.</p>
         </Modal>
-      )}{' '}
+      )}
     </div>
   );
 }
