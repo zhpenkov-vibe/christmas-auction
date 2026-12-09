@@ -103,6 +103,11 @@ export default function App() {
   const admin = isAdmin(g, uid);
   const phase: Phase = fatal ? 'fatal' : phaseOf(game, uid, draft.stage, view);
   const ctx: Ctx | null = uid ? { game: g, uid, admin, act, toast } : null;
+
+  // Every phase starts at the top (on phones the keyboard may have scrolled the page).
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [phase]);
   const go = (v: View) => viewTransition(() => setView(v));
   const setDraftVT = (d: Draft) => (d.stage !== draft.stage ? viewTransition(() => setDraft(d)) : setDraft(d));
 

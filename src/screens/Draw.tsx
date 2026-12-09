@@ -39,10 +39,19 @@ export function Draw({ ctx, me }: { ctx: Ctx; me: Player }) {
     <div className="phase-center draw">
       <div className="phase-head">
         <h2 className="display">Draw your card, {me.name}</h2>
-        <p className="sub">Ten are nice, four are naughty. Tap the deck.</p>
+        <p className="sub">Tap the deck. Lady Luck decides.</p>
+      </div>
+
+      <div className="pool" aria-label={`${left.nice} Nice and ${left.naughty} Naughty cards left in the deck`}>
+        <Pips total={RULES.NICE} left={left.nice} kind="nice" />
+        <Pips total={RULES.NAUGHTY} left={left.naughty} kind="naughty" />
       </div>
 
       <div className="deck-wrap">
+        <span className="deck-glow" aria-hidden="true" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <span key={i} className="spark" aria-hidden="true" style={{ ['--a' as string]: `${i * 45}deg`, ['--d' as string]: `${i * 0.09}s` }} />
+        ))}
         <button className={`deck${shuffling ? ' shuffling' : ''}`} onClick={pick} aria-label="Draw your card" disabled={shuffling}>
           <CardBack className="deck-card c1" />
           <CardBack className="deck-card c2" />
@@ -52,11 +61,6 @@ export function Draw({ ctx, me }: { ctx: Ctx; me: Player }) {
             <span>{shuffling ? 'Shuffling…' : 'Tap to draw'}</span>
           </CardBack>
         </button>
-      </div>
-
-      <div className="pool" aria-label={`${left.nice} Nice and ${left.naughty} Naughty cards left in the deck`}>
-        <Pips total={RULES.NICE} left={left.nice} kind="nice" />
-        <Pips total={RULES.NAUGHTY} left={left.naughty} kind="naughty" />
       </div>
     </div>
   );

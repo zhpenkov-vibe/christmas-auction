@@ -32,7 +32,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
         <p className="eyebrow">Secret Santa · {EVENT_LABEL}</p>
         <Title />
         <p className="lede">
-          Write one secret power-up for our gift auction. <strong>Ten are nice, four are naughty</strong>, and every single one is anonymous.
+          Pick your elf, then write one secret power-up for our gift auction. <strong>Ten are nice, four are naughty</strong>, and every one is anonymous.
         </p>
         <Stepper current="join" variant="hero" />
       </section>
@@ -41,12 +41,12 @@ export function Join({ ctx }: { ctx: Ctx }) {
         <Bow />
         <div className="panel-head">
           <h2 id="join-h" className="h1">
-            Grab your elf tag
+            Which elf are you?
           </h2>
           <span className="count-pill">{free === 0 ? 'All taken' : `${free} of ${RULES.ELVES} free`}</span>
         </div>
 
-        <div className="tags" role="group" aria-label="Elf tags">
+        <div className="tags" role="group" aria-label="Elves">
           {Array.from({ length: RULES.ELVES }, (_, i) => {
             const elf = i + 1;
             const p = game.players[String(elf)];
@@ -75,7 +75,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
 
         <div className="join-form">
           <label className="field">
-            <span className="field-label">Your name on the tag</span>
+            <span className="field-label">Your name</span>
             <input
               ref={nameRef}
               className="input hand"
@@ -89,7 +89,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
             />
           </label>
           <button className="btn btn-red" disabled={!canJoin} onClick={submit}>
-            {busy ? 'Joining…' : canJoin ? `Join as Elf ${pad(sel!)}` : sel === null || selTaken ? 'Pick a free tag' : 'Add your name'}
+            {busy ? 'Joining…' : canJoin ? `Join as Elf ${pad(sel!)}` : sel === null || selTaken ? 'Pick your elf' : 'Add your name'}
             {canJoin && <span className="btn-arrow" aria-hidden="true">→</span>}
           </button>
         </div>

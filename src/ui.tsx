@@ -15,7 +15,22 @@ const PATHS = {
   lock: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   eye: 'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
+  snowflake: 'M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5',
+  bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+  tree: 'M12 3L6 11h3l-4 6h14l-4-6h3zM12 17v4',
+  candy: 'M9 21V9a4 4 0 0 1 8 0v1M9 13l4-2M9 17l4-2',
+  stocking: 'M9 3h6v9l3 3a3 3 0 0 1-4.2 4.2L9 14.4V3zM9 7h6',
+  swap: 'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
+  zap: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3',
+  dice: 'M4 4h16v16H4zM8.5 8.5h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01M12 12h.01',
 } as const;
+
+/** Icons a writer can put on their power-up card. */
+export const POWER_ICONS = ['star', 'gift', 'bell', 'tree', 'snowflake', 'candy', 'stocking', 'zap', 'swap', 'music', 'dice', 'coal'] as const;
+export type PowerIcon = (typeof POWER_ICONS)[number];
+export const defaultIcon = (kind: Kind): PowerIcon => (kind === 'nice' ? 'star' : 'coal');
+export const isPowerIcon = (x: unknown): x is PowerIcon => typeof x === 'string' && (POWER_ICONS as readonly string[]).includes(x);
 
 export type IconName = keyof typeof PATHS;
 
@@ -31,7 +46,7 @@ export function KindIcon({ kind, size = 32 }: { kind: Kind; size?: number }) {
   return <Icon name={kind === 'nice' ? 'star' : 'coal'} size={size} stroke={1.8} />;
 }
 
-export function PowerCard({ kind, title, text, num, dim, style, className = '' }: { kind: Kind; title: string; text: string; num?: string; dim?: boolean; style?: CSSProperties; className?: string }) {
+export function PowerCard({ kind, title, text, num, dim, style, className = '', icon }: { kind: Kind; title: string; text: string; num?: string; dim?: boolean; style?: CSSProperties; className?: string; icon?: PowerIcon }) {
   return (
     <div className={`pcard ${kind}${dim ? ' dim' : ''} ${className}`} style={style}>
       <span className="pcard-top">
@@ -39,7 +54,7 @@ export function PowerCard({ kind, title, text, num, dim, style, className = '' }
         <span className={`pill ${kind === 'nice' ? 'pill-nice' : 'pill-naughty'}`}>{kind === 'nice' ? 'Nice' : 'Naughty'}</span>
       </span>
       <span className="pcard-icon">
-        <KindIcon kind={kind} />
+        <Icon name={icon ?? defaultIcon(kind)} size={32} stroke={1.8} />
       </span>
       <span className="pcard-title">{title}</span>
       <span className="pcard-text">{text}</span>
@@ -58,7 +73,7 @@ export function CardBack({ children, style, className = '' }: { children?: React
 }
 
 export const STEPS = [
-  { key: 'join', label: 'Grab a tag', hint: 'Pick an elf tag, add your name.', icon: 'tag' },
+  { key: 'join', label: 'Pick your elf', hint: 'Choose a number, add your name.', icon: 'tag' },
   { key: 'draw', label: 'Nice or Naughty', hint: '10 Nice and 4 Naughty in the deck.', icon: 'cards' },
   { key: 'write', label: 'Write it', hint: 'One power-up, anonymous.', icon: 'pencil' },
   { key: 'sealed', label: 'Sealed', hint: 'Secret until the auction.', icon: 'mail' },

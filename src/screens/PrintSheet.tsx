@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { pad } from '../game';
 import type { Card } from '../types';
-import { KindIcon } from '../ui';
+import { Icon, defaultIcon, isPowerIcon } from '../ui';
 
 /** Each batch of cards opens the print dialog once, even if this sheet mounts twice. */
 const printed = new WeakSet<Card[]>();
@@ -51,7 +51,7 @@ export function PrintSheet({ cards, onDone }: { cards: Card[]; onDone: () => voi
                     </div>
                     <span className={`pc-kind ${c.kind}`}>{nice ? 'NICE' : 'NAUGHTY'}</span>
                     <span className={`pc-icon ${c.kind}`}>
-                      <KindIcon kind={c.kind} size={44} />
+                      <Icon name={isPowerIcon(c.icon) ? c.icon : defaultIcon(c.kind)} size={44} stroke={1.8} />
                     </span>
                     <h2 className="pc-title">{c.title}</h2>
                     <p className="pc-text">{c.text}</p>

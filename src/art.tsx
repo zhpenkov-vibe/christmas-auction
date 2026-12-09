@@ -27,31 +27,204 @@ function Pine({ x, y, s, fill, snow }: { x: number; y: number; s: number; fill: 
   );
 }
 
-function House({ x, y, w, h, lit = true }: { x: number; y: number; w: number; h: number; lit?: boolean }) {
-  const roof = h * 0.7;
+/** A gingerbread house with icing, gumdrops and a candy-cane door post. */
+function Gingerbread({ x, y, s = 1, door = '#e0344a' }: { x: number; y: number; s?: number; door?: string }) {
+  const drips = 'M0 -58 q4 7 8 0 q4 7 8 0 q4 7 8 0 q4 7 8 0 q4 7 8 0 q4 7 8 0 q4 7 8 0 q4 7 8 0 q4 7 8 0 q4 7 8 0';
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect x={0} y={-h} width={w} height={h} fill="#0a2c22" />
-      <path d={`M${-6} ${-h} L${w / 2} ${-h - roof} L${w + 6} ${-h} Z`} fill="#0a2c22" />
-      <path d={`M${-6} ${-h} L${w / 2} ${-h - roof} L${w + 6} ${-h} L${w + 2} ${-h + 4} L${w / 2} ${-h - roof + 6} L${-2} ${-h + 4} Z`} fill="#e6efea" />
-      <rect x={w * 0.62} y={-h - roof * 0.75} width={w * 0.14} height={roof * 0.5} fill="#0a2c22" />
-      {lit && (
-        <>
-          <rect className="window" x={w * 0.18} y={-h * 0.62} width={w * 0.22} height={h * 0.28} rx={1.5} fill="#f4b740" />
-          <rect className="window w2" x={w * 0.6} y={-h * 0.62} width={w * 0.22} height={h * 0.28} rx={1.5} fill="#ffcf6b" />
-        </>
-      )}
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <rect x="0" y="-58" width="80" height="58" rx="5" fill="#b8733a" />
+      <rect x="0" y="-58" width="80" height="58" rx="5" fill="url(#gb-shade)" />
+      <path d="M-10 -54 L40 -100 L90 -54 Z" fill="#8a4f22" />
+      <path d="M-12 -52 L40 -102 L92 -52" stroke="#fff6e5" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M14 -64 L40 -88 L66 -64" stroke="#fff6e5" strokeWidth="2.5" strokeDasharray="2 6" strokeLinecap="round" fill="none" />
+      <path d={drips} stroke="#fff6e5" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <rect x="31" y="-32" width="18" height="32" rx="9" fill={door} />
+      <circle cx="44" cy="-15" r="2" fill="#f7bd45" />
+      <rect className="window" x="8" y="-44" width="15" height="13" rx="3" fill="#ffcf5c" stroke="#fff6e5" strokeWidth="2" />
+      <rect className="window w2" x="57" y="-44" width="15" height="13" rx="3" fill="#ffcf5c" stroke="#fff6e5" strokeWidth="2" />
+      <circle cx="10" cy="-62" r="4" fill="#e0344a" />
+      <circle cx="25" cy="-76" r="4" fill="#1f8a55" />
+      <circle cx="40" cy="-104" r="5" fill="#f7bd45" />
+      <circle cx="55" cy="-76" r="4" fill="#e0344a" />
+      <circle cx="70" cy="-62" r="4" fill="#1f8a55" />
+      <path d="M94 0 V-30 a7 7 0 0 1 14 0" stroke="#fff6e5" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <path d="M94 0 V-30 a7 7 0 0 1 14 0" stroke="#e0344a" strokeWidth="5" strokeDasharray="5 5" fill="none" strokeLinecap="round" />
     </g>
   );
 }
 
-/** The night: stars, moon and three paper-cut layers that drift slowly on their own. */
+function Snowman({ x, y, s = 1, scarf = '#e0344a' }: { x: number; y: number; s?: number; scarf?: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-14 -44 L-34 -58 M-30 -55 L-36 -52 M14 -44 L34 -60 M30 -57 L37 -60" stroke="#6b4129" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="0" cy="-18" r="20" fill="#f4f8f6" />
+      <circle cx="0" cy="-48" r="15" fill="#f4f8f6" />
+      <circle cx="0" cy="-73" r="11.5" fill="#f4f8f6" />
+      <circle cx="6" cy="-14" r="20" fill="#c9dad3" opacity=".45" />
+      <circle cx="0" cy="-52" r="2.2" fill="#2a1e14" />
+      <circle cx="0" cy="-42" r="2.2" fill="#2a1e14" />
+      <circle cx="-4" cy="-76" r="1.8" fill="#2a1e14" />
+      <circle cx="4" cy="-76" r="1.8" fill="#2a1e14" />
+      <path d="M0 -71 L-14 -68 L0 -67 Z" fill="#ff8a1f" />
+      <path d="M-12 -63 Q 0 -57 12 -63 L 12 -59 Q 0 -53 -12 -59 Z" fill={scarf} />
+      <path d="M7 -61 L 12 -46 L 6 -47 L 3 -60 Z" fill={scarf} />
+      <rect x="-10" y="-96" width="20" height="14" rx="2" fill="#1c1c22" />
+      <rect x="-15" y="-84" width="30" height="4" rx="2" fill="#1c1c22" />
+      <rect x="-10" y="-88" width="20" height="3" fill={scarf} />
+    </g>
+  );
+}
+
+function Duck({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-6 0 L-10 2 M4 0 L0 2" stroke="#ff8a1f" strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="0" cy="-12" rx="19" ry="12" fill="#ffd23f" />
+      <path d="M-19 -14 Q -26 -20 -24 -8 Q -21 -6 -17 -9 Z" fill="#ffd23f" />
+      <path d="M-8 -14 Q 2 -6 10 -14 Q 2 -10 -8 -14 Z" fill="#f2b417" />
+      <circle cx="13" cy="-28" r="10" fill="#ffd23f" />
+      <path d="M21 -28 Q 31 -27 30 -24 Q 26 -21 20 -24 Z" fill="#ff8a1f" />
+      <circle cx="15" cy="-31" r="1.8" fill="#2a1e14" />
+      <path d="M4 -22 Q 13 -15 22 -21 L 22 -18 Q 13 -12 4 -19 Z" fill="#1f8a55" />
+      <path d="M5 -36 Q 10 -50 22 -46 Q 18 -40 21 -36 Z" fill="#e0344a" />
+      <path d="M4 -36 Q 13 -40 22 -36" stroke="#fff6e5" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <circle cx="23" cy="-46" r="3" fill="#fff6e5" />
+    </g>
+  );
+}
+
+function Donkey({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-26 -22 Q -36 -18 -34 -6" stroke="#6f6a6f" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <circle cx="-34" cy="-5" r="3" fill="#4a454a" />
+      <rect x="-22" y="-20" width="7" height="20" rx="3" fill="#7b767b" />
+      <rect x="-10" y="-20" width="7" height="20" rx="3" fill="#8a858a" />
+      <rect x="10" y="-20" width="7" height="20" rx="3" fill="#7b767b" />
+      <rect x="20" y="-20" width="7" height="20" rx="3" fill="#8a858a" />
+      <ellipse cx="2" cy="-30" rx="30" ry="15" fill="#9a959a" />
+      <ellipse cx="2" cy="-24" rx="22" ry="7" fill="#c4c0c4" />
+      <path d="M-12 -44 H 14 Q 18 -30 14 -20 H -12 Q -16 -30 -12 -44 Z" fill="#e0344a" />
+      <path d="M-12 -21 H 14" stroke="#f7bd45" strokeWidth="2.5" />
+      <circle cx="-6" cy="-19" r="2" fill="#f7bd45" />
+      <circle cx="2" cy="-19" r="2" fill="#f7bd45" />
+      <circle cx="10" cy="-19" r="2" fill="#f7bd45" />
+      <path d="M22 -38 Q 30 -50 34 -58 L 44 -52 Q 38 -44 32 -32 Z" fill="#9a959a" />
+      <path d="M24 -40 Q 30 -50 34 -57" stroke="#4a454a" strokeWidth="3" fill="none" />
+      <ellipse cx="44" cy="-56" rx="12" ry="8" fill="#9a959a" transform="rotate(20 44 -56)" />
+      <ellipse cx="52" cy="-51" rx="6.5" ry="5.5" fill="#d8d4d8" />
+      <circle cx="54" cy="-52" r="1.2" fill="#2a1e14" />
+      <circle cx="42" cy="-59" r="1.7" fill="#2a1e14" />
+      <path d="M36 -63 Q 30 -80 34 -84 Q 40 -78 40 -63 Z" fill="#8a858a" />
+      <path d="M40 -64 Q 40 -82 45 -84 Q 48 -76 44 -63 Z" fill="#9a959a" />
+      <path d="M37.5 -66 Q 34 -76 35 -80" stroke="#e8b9c0" strokeWidth="2" strokeLinecap="round" fill="none" />
+    </g>
+  );
+}
+
+function Present({ x, y, w, h, box, ribbon, s = 1, tilt = 0 }: { x: number; y: number; w: number; h: number; box: string; ribbon: string; s?: number; tilt?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}>
+      <rect x={-w / 2} y={-h} width={w} height={h} rx="3" fill={box} />
+      <rect x={-w / 2} y={-h} width={w} height={h * 0.3} rx="3" fill="#fff" opacity=".12" />
+      <rect x={-3} y={-h} width="6" height={h} fill={ribbon} />
+      <rect x={-w / 2} y={-h * 0.6} width={w} height="5" fill={ribbon} />
+      <path d={`M0 ${-h} C -10 ${-h - 12} -16 ${-h - 2} 0 ${-h}`} fill={ribbon} />
+      <path d={`M0 ${-h} C 10 ${-h - 12} 16 ${-h - 2} 0 ${-h}`} fill={ribbon} />
+    </g>
+  );
+}
+
+function BigTree({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <Pine x={0} y={0} s={1} fill="#145c41" snow="#e6f0ea" />
+      <path d="M-14 -50 Q 0 -44 14 -52 M-20 -28 Q 0 -20 20 -30" stroke="#f7bd45" strokeWidth="1.6" fill="none" />
+      <circle cx="0" cy="-84" r="4.5" fill="#f7bd45" className="tree-star" />
+      <circle cx="-8" cy="-46" r="2.4" fill="#ff2b4a" className="tree-ball" />
+      <circle cx="9" cy="-40" r="2.4" fill="#2fa8ff" className="tree-ball b2" />
+      <circle cx="-12" cy="-22" r="2.4" fill="#ffc400" className="tree-ball b3" />
+      <circle cx="13" cy="-18" r="2.4" fill="#ff2b4a" className="tree-ball b2" />
+      <circle cx="2" cy="-30" r="2.4" fill="#19e36d" className="tree-ball" />
+    </g>
+  );
+}
+
+/* Each layer is a 1600×400 tile whose left and right edges match, so it can loop forever. */
+function FarTile() {
+  return (
+    <svg viewBox="0 0 1600 400" className="tile" aria-hidden="true">
+      <path d="M0 250 L120 176 L230 236 L360 120 L470 214 L600 150 L720 232 L860 104 L990 220 L1100 158 L1230 236 L1360 132 L1490 214 L1600 250 V400 H0 Z" fill="#11463a" />
+      <path d="M360 120 L392 150 L376 146 L362 158 L346 145 L330 150 Z M860 104 L896 136 L878 131 L862 144 L846 130 L826 136 Z M1360 132 L1392 160 L1376 156 L1362 166 L1348 155 L1330 160 Z M600 150 L624 170 L612 168 L600 176 L590 167 L578 170 Z" fill="#cfe0d8" opacity=".85" />
+      <path d="M0 300 C 160 270 300 292 460 286 C 640 280 760 300 920 292 C 1100 284 1260 268 1440 288 C 1520 296 1570 300 1600 300 V400 H0 Z" fill="#0f3d31" />
+    </svg>
+  );
+}
+
+function MidTile() {
+  return (
+    <svg viewBox="0 0 1600 400" className="tile" aria-hidden="true">
+      <defs>
+        <linearGradient id="gb-shade" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".12" />
+          <stop offset="1" stopColor="#000" stopOpacity=".18" />
+        </linearGradient>
+      </defs>
+      <path d="M0 300 C 200 252 380 262 560 288 C 760 318 900 258 1100 262 C 1300 266 1460 300 1600 300 V400 H0 Z" fill="#0b3428" />
+      {[
+        [60, 300, 0.95], [120, 294, 1.25], [470, 292, 1.05], [520, 296, 1.3], [1380, 286, 1.2], [1450, 292, 0.95], [1540, 298, 1.15],
+      ].map(([x, y, s], i) => (
+        <Pine key={i} x={x} y={y} s={s} fill="#082a20" snow="#cfe0d8" />
+      ))}
+      <Gingerbread x={220} y={286} s={0.95} />
+      <BigTree x={340} y={286} s={1.05} />
+      <Donkey x={650} y={300} s={0.95} />
+      <Gingerbread x={930} y={266} s={1.1} door="#1f8a55" />
+      <Gingerbread x={1060} y={262} s={0.8} />
+      <Snowman x={1240} y={270} s={0.8} scarf="#1f8a55" />
+    </svg>
+  );
+}
+
+function NearTile() {
+  return (
+    <svg viewBox="0 0 1600 400" className="tile" aria-hidden="true">
+      <path d="M0 330 C 240 296 420 322 640 340 C 880 360 1060 310 1300 318 C 1440 322 1540 330 1600 330 V400 H0 Z" fill="#e3ede8" />
+      <path d="M0 370 C 260 348 520 376 800 382 C 1080 388 1300 360 1600 370 V400 H0 Z" fill="#c7d8d1" />
+      <Pine x={40} y={338} s={1.9} fill="#06241b" snow="#eef4f1" />
+      <Snowman x={250} y={326} s={1.15} />
+      <Present x={420} y={334} w={34} h={26} box="#e0344a" ribbon="#f7bd45" s={1.1} tilt={-4} />
+      <Present x={452} y={336} w={26} h={34} box="#1f8a55" ribbon="#e0344a" s={1.1} tilt={3} />
+      <Present x={436} y={306} w={22} h={18} box="#f7bd45" ribbon="#1f8a55" s={1.1} tilt={-2} />
+      <Duck x={760} y={344} s={1.2} />
+      <Duck x={806} y={348} s={0.8} />
+      <Pine x={1010} y={330} s={1.5} fill="#06241b" snow="#eef4f1" />
+      <Present x={1120} y={318} w={30} h={24} box="#2fa8ff" ribbon="#fff6e5" s={1.05} tilt={5} />
+      <Snowman x={1330} y={318} s={0.95} scarf="#f7bd45" />
+      <Pine x={1520} y={330} s={2} fill="#06241b" snow="#eef4f1" />
+    </svg>
+  );
+}
+
+function Layer({ name, children }: { name: 'far' | 'mid' | 'near'; children: React.ReactNode }) {
+  // Three copies side by side; the track slides by one tile and loops, seamlessly.
+  return (
+    <div className={`layer ${name}`}>
+      <div className="track">
+        {children}
+        {children}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** The night: stars, a moon, and three painted layers that pan slowly past, forever. */
 export function Scene() {
   const stars = useMemo(() => {
     const r = rng(2412);
-    return Array.from({ length: 70 }, () => ({ x: r() * 100, y: r() * 62, s: r() < 0.15 ? 3 : r() < 0.5 ? 2 : 1.4, d: r() * 4, o: 0.35 + r() * 0.6 }));
+    return Array.from({ length: 70 }, () => ({ x: r() * 100, y: r() * 58, s: r() < 0.15 ? 3 : r() < 0.5 ? 2 : 1.4, d: r() * 4, o: 0.35 + r() * 0.6 }));
   }, []);
-
   return (
     <div className="scene" aria-hidden="true">
       <div className="sky">
@@ -64,44 +237,15 @@ export function Scene() {
         <span className="crater c2" />
         <span className="crater c3" />
       </div>
-
-      <svg className="layer far" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice">
-        <path d="M0 400 V262 L110 190 L200 236 L320 142 L440 228 L560 172 L690 252 L820 150 L960 244 L1080 178 L1200 234 L1330 136 L1460 222 L1600 168 V400 Z" fill="#103f33" />
-        <path d="M320 142 L350 166 L334 162 L322 172 L306 160 L292 166 Z M820 150 L852 176 L836 170 L822 180 L808 168 L792 172 Z M1330 136 L1362 162 L1346 158 L1332 168 L1318 156 L1300 160 Z M110 190 L136 210 L122 206 L110 214 L98 205 L86 208 Z" fill="#2f6b5b" />
-      </svg>
-
-      <svg className="layer mid" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice">
-        <path d="M0 400 V304 C 200 246 380 262 560 292 C 760 322 900 254 1100 262 C 1300 270 1450 302 1600 284 V400 Z" fill="#0b3428" />
-        {[
-          [70, 300, 0.9], [130, 292, 1.2], [190, 296, 0.8], [420, 296, 1], [470, 300, 1.3], [700, 312, 0.9], [760, 306, 1.1],
-          [1380, 290, 1.2], [1440, 296, 0.9], [1520, 290, 1.25], [1560, 292, 0.8],
-        ].map(([x, y, s], i) => (
-          <Pine key={i} x={x} y={y} s={s} fill="#082a20" snow="#cfe0d8" />
-        ))}
-        <g className="village">
-          <House x={960} y={266} w={34} h={26} />
-          <House x={1006} y={262} w={44} h={32} />
-          <House x={1062} y={264} w={30} h={22} lit={false} />
-          <House x={1104} y={266} w={38} h={28} />
-          <Pine x={1170} y={270} s={1.1} fill="#082a20" snow="#cfe0d8" />
-          <g className="village-tree" transform="translate(940 268)">
-            <Pine x={0} y={0} s={0.75} fill="#0d4a36" />
-            <circle cx="0" cy="-62" r="3" fill="#f4b740" className="tree-star" />
-            <circle cx="-6" cy="-30" r="1.6" fill="#ff4d5e" className="tree-ball" />
-            <circle cx="7" cy="-22" r="1.6" fill="#f4b740" className="tree-ball b2" />
-            <circle cx="-3" cy="-14" r="1.6" fill="#5fd38d" className="tree-ball b3" />
-          </g>
-        </g>
-      </svg>
-
-      <svg className="layer near" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice">
-        <path d="M0 400 V346 C 240 304 420 334 640 354 C 880 376 1060 322 1300 332 C 1440 338 1540 352 1600 346 V400 Z" fill="#dfeae5" />
-        <path d="M0 400 V372 C 260 350 520 378 800 384 C 1080 390 1300 362 1600 376 V400 Z" fill="#c4d6cf" />
-        <Pine x={40} y={352} s={1.9} fill="#06241b" snow="#eef4f1" />
-        <Pine x={110} y={346} s={1.4} fill="#06241b" snow="#eef4f1" />
-        <Pine x={1500} y={346} s={1.7} fill="#06241b" snow="#eef4f1" />
-        <Pine x={1566} y={352} s={2.1} fill="#06241b" snow="#eef4f1" />
-      </svg>
+      <Layer name="far">
+        <FarTile />
+      </Layer>
+      <Layer name="mid">
+        <MidTile />
+      </Layer>
+      <Layer name="near">
+        <NearTile />
+      </Layer>
     </div>
   );
 }

@@ -4,26 +4,14 @@ import { backend } from '../backend';
 import { GAME_ID, RULES } from '../config';
 import { seal } from '../game';
 import type { Player } from '../types';
-import { CardBack, Icon, KindIcon, PowerCard } from '../ui';
+import { CardBack, Icon, KindIcon, POWER_ICONS, PowerCard, defaultIcon, type PowerIcon } from '../ui';
 
 export interface Draft {
   stage: 'reveal' | 'form';
   title: string;
   text: string;
+  icon?: PowerIcon;
 }
-
-const IDEAS = {
-  nice: [
-    ['Grinch Grab', 'Steal any gift that has already been opened.'],
-    ['Snowball Freeze', 'Freeze one elf. They can’t bid on the next gift.'],
-    ['Snow Globe Shake', 'Pick two elves. They swap gifts.'],
-  ],
-  naughty: [
-    ['Lump of Coal', 'Sit out the next auction round.'],
-    ['Carol Call', 'Sing a Christmas song before you open your gift.'],
-    ['Taxman Elf', 'Give 5 coins to the charity pot.'],
-  ],
-} as const;
 
 /** The author keeps a copy of their own card on their phone only, so they can look back at it. */
 export const myCardKey = (uid: string) => `xa:${GAME_ID}:mycard:${uid}`;
@@ -34,6 +22,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
   const nice = kind === 'nice';
   const [busy, setBusy] = useState(false);
   const { title, text } = draft;
+  const icon = draft.icon ?? defaultIcon(kind);
   const ready = title.trim().length > 0 && text.trim().length > 0 && !busy;
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
 
@@ -45,7 +34,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
     }
     setBusy(true);
     try {
-      const card = { kind, title: title.trim(), text: text.trim(), createdAt: Date.now() };
+      const card = { kind, title: title.trim(), text: text.trim(), icon, createdAt: Date.now() };
       await backend.createCard(card);
       try {
         localStorage.setItem(myCardKey(ctx.uid), JSON.stringify(card));
@@ -94,7 +83,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
   return (
     <div className="write">
       <div className="write-card">
-        <PowerCard kind={kind} num="??" title={title || 'Your card name'} text={text || 'What happens when someone uses it.'} dim={!title && !text} className="vt-card big" />
+        <PowerCard kind={kind} num="??" title={title || 'Your card name'} text={text || 'What happens when someone uses it.'} dim={!title && !text} icon={icon} className="vt-card big" />
       </div>
 
       <section className="panel write-form" aria-labelledby="write-h">
@@ -124,12 +113,14 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
           <textarea className="input" value={text} maxLength={RULES.TEXT_MAX} rows={3} placeholder="Keep it doable in the room: swap, steal, skip a round, open a gift…" onChange={(e) => set({ text: e.target.value })} />
         </label>
 
-        <div className="ideas">
-          <span className="field-label">Need a spark?</span>
-          <div className="ideas-row">
-            {IDEAS[kind].map(([t, d]) => (
-              <button key={t} className="idea" onClick={() => set({ title: t, text: d })}>
-                {t}
+        <div className="field">
+          <span className="field-label" id="icon-label">
+            Card icon
+          </span>
+          <div className="icon-pick" role="radiogroup" aria-labelledby="icon-label">
+            {POWER_ICONS.map((name) => (
+              <button key={name} role="radio" aria-checked={icon === name} aria-label={name} className={`icon-opt${icon === name ? ' on' : ''}`} onClick={() => set({ icon: name })}>
+                <Icon name={name} size={22} stroke={2} />
               </button>
             ))}
           </div>

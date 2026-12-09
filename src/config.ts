@@ -28,5 +28,5 @@ export const RULES = {
 const params = new URLSearchParams(window.location.search);
 
 /** `?game=test` runs a separate game, `?demo=1` forces demo mode even when Firebase is configured. */
-export const GAME_ID = (params.get('game') || 'main').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'main';
+export const GAME_ID = (params.get('game') || 'xmas2026').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'main';
 export const FORCE_DEMO = params.get('demo') === '1';

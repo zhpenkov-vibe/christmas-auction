@@ -24,6 +24,8 @@ export interface Card {
   kind: Kind;
   title: string;
   text: string;
+  /** Icon name chosen by the writer (see POWER_ICONS). */
+  icon?: string;
   createdAt: number;
 }
 

@@ -19,10 +19,11 @@ service cloud.firestore {
 
       match /cards/{cardId} {
         allow create: if signedIn()
-          && request.resource.data.keys().hasOnly(['kind', 'title', 'text', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['kind', 'title', 'text', 'icon', 'createdAt'])
           && request.resource.data.kind in ['nice', 'naughty']
           && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 24
-          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 120;
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 120
+          && (!('icon' in request.resource.data) || (request.resource.data.icon is string && request.resource.data.icon.size() <= 16));
 
         allow read, delete: if signedIn() && isAdmin(gameId);
         allow update: if false;

@@ -39,12 +39,16 @@ function rng(seed: number) {
   };
 }
 
-const BULB_COLORS = ['#ff4d5e', '#f4b740', '#5fd38d', '#fff6e5', '#ff8a5b'];
+const BULB_COLORS = ['#ff2b4a', '#ffc400', '#19e36d', '#2fa8ff', '#ff7a00', '#ff4fd8'];
 
-/** A string of lights across the top. One bulb in each dip of the wire; click one to switch it off and on. */
+/**
+ * A string of lights across the top. One bulb in each dip of the wire; click one to switch it off and on.
+ * Easter egg: switch them all off and the whole page dims; light one again and it wakes up.
+ */
 export function Garland() {
   const bulbs = 18;
   const [off, setOff] = useState<Set<number>>(() => new Set());
+  const dark = off.size === bulbs;
   const toggle = (i: number) =>
     setOff((prev) => {
       const next = new Set(prev);
@@ -53,25 +57,30 @@ export function Garland() {
       return next;
     });
   return (
-    <div className="garland" aria-hidden="true">
-      <svg className="garland-wire" viewBox="0 0 100 10" preserveAspectRatio="none">
-        <path d="M0 1 Q 2.78 10 5.56 1 T 11.1 1 T 16.7 1 T 22.2 1 T 27.8 1 T 33.3 1 T 38.9 1 T 44.4 1 T 50 1 T 55.6 1 T 61.1 1 T 66.7 1 T 72.2 1 T 77.8 1 T 83.3 1 T 88.9 1 T 94.4 1 T 100 1" />
-      </svg>
-      {Array.from({ length: bulbs }, (_, i) => (
-        <span
-          key={i}
-          className={`bulb${off.has(i) ? ' off' : ''}`}
-          onClick={() => toggle(i)}
-          style={{
-            left: `${((i + 0.5) / bulbs) * 100}%`,
-            ['--c' as string]: BULB_COLORS[i % BULB_COLORS.length],
-            ['--d' as string]: `${(i * 0.53) % 2.8}s`,
-            ['--r' as string]: `${i % 2 ? 7 : -7}deg`,
-            ['--i' as string]: i,
-          }}
-        />
-      ))}
-    </div>
+    <>
+      <div className={`lights-out${dark ? ' on' : ''}`} aria-hidden="true">
+        <span className="lights-out-note">Shh… the elves are sleeping.</span>
+      </div>
+      <div className="garland" aria-hidden="true">
+        <svg className="garland-wire" viewBox="0 0 100 10" preserveAspectRatio="none">
+          <path d="M0 1 Q 2.78 10 5.56 1 T 11.1 1 T 16.7 1 T 22.2 1 T 27.8 1 T 33.3 1 T 38.9 1 T 44.4 1 T 50 1 T 55.6 1 T 61.1 1 T 66.7 1 T 72.2 1 T 77.8 1 T 83.3 1 T 88.9 1 T 94.4 1 T 100 1" />
+        </svg>
+        {Array.from({ length: bulbs }, (_, i) => (
+          <span
+            key={i}
+            className={`bulb${off.has(i) ? ' off' : ''}`}
+            onClick={() => toggle(i)}
+            style={{
+              left: `${((i + 0.5) / bulbs) * 100}%`,
+              ['--c' as string]: BULB_COLORS[i % BULB_COLORS.length],
+              ['--d' as string]: `${(i * 0.53) % 2.8}s`,
+              ['--r' as string]: `${i % 2 ? 7 : -7}deg`,
+              ['--i' as string]: i,
+            }}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -183,15 +192,29 @@ export function Burst({ count = 48, at }: { count?: number; at?: { x: number; y:
   );
 }
 
-/** The headline, letter by letter: they drop in like ornaments when the page opens. */
+const TINTS_CREAM = ['#ffd6dc', '#fff0bd', '#d4f5e2', '#d9ecff', '#ffe1c7'];
+const TINTS_GOLD = ['#ffd98a', '#ffb54a', '#ffe7a8', '#f9c96a'];
+
+/** The headline, letter by letter: they drop in when the page opens, then glow softly in shifting tints. */
 export function Title() {
+  const r = useMemo(() => rng(1712), []);
   let i = 0;
   const word = (w: string, em: boolean) => (
     <span className={`word${em ? ' em' : ''}`} aria-hidden="true">
       {[...w].map((ch) => {
         const n = i++;
+        const tints = em ? TINTS_GOLD : TINTS_CREAM;
         return (
-          <span key={n} className="ltr" style={{ ['--i' as string]: n }}>
+          <span
+            key={n}
+            className="ltr"
+            style={{
+              ['--i' as string]: n,
+              ['--tint' as string]: tints[Math.floor(r() * tints.length)],
+              ['--dur' as string]: `${5 + r() * 6}s`,
+              ['--delay' as string]: `${-r() * 10}s`,
+            }}
+          >
             {ch}
           </span>
         );
@@ -205,19 +228,37 @@ export function Title() {
   );
 }
 
-/** A gift bow that sits on top of a panel. */
+/** A big red clay bow that sits on top of a panel. */
 export function Bow() {
   return (
-    <svg className="bow" viewBox="0 0 96 52" width="96" height="52" aria-hidden="true">
-      <g fill="#f4b740" stroke="#a9741a" strokeWidth="2" strokeLinejoin="round">
-        <path d="M46 26 L33 50 L39 46 L42 52 L50 28 Z" />
-        <path d="M50 26 L63 50 L57 46 L54 52 L46 28 Z" />
-        <path d="M48 26 C 34 4, 6 2, 9 19 C 12 33, 36 31, 48 26 Z" />
-        <path d="M48 26 C 62 4, 90 2, 87 19 C 84 33, 60 31, 48 26 Z" />
-        <path d="M22 16 C 28 15, 36 19, 42 24" fill="none" stroke="#ffe3a1" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M74 16 C 68 15, 60 19, 54 24" fill="none" stroke="#ffe3a1" strokeWidth="2.2" strokeLinecap="round" />
-        <rect x="41" y="19" width="14" height="14" rx="5" />
-      </g>
+    <svg className="bow" viewBox="0 0 132 76" width="132" height="76" aria-hidden="true">
+      <defs>
+        <radialGradient id="bow-loop" cx="35%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#ff7d8e" />
+          <stop offset=".45" stopColor="#e0344a" />
+          <stop offset="1" stopColor="#9e1428" />
+        </radialGradient>
+        <radialGradient id="bow-knot" cx="35%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#ff8a99" />
+          <stop offset=".5" stopColor="#d72a41" />
+          <stop offset="1" stopColor="#8e1124" />
+        </radialGradient>
+        <linearGradient id="bow-tail" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#e0344a" />
+          <stop offset="1" stopColor="#a8172d" />
+        </linearGradient>
+      </defs>
+      <path d="M62 38 L44 72 L52 67 L57 75 L70 42 Z" fill="url(#bow-tail)" />
+      <path d="M70 38 L88 72 L80 67 L75 75 L62 42 Z" fill="url(#bow-tail)" />
+      <path d="M66 36 C 50 6, 10 0, 12 26 C 14 46, 46 46, 66 36 Z" fill="url(#bow-loop)" />
+      <path d="M66 36 C 82 6, 122 0, 120 26 C 118 46, 86 46, 66 36 Z" fill="url(#bow-loop)" />
+      <path d="M58 34 C 46 18, 28 16, 26 24" stroke="#7d0f20" strokeWidth="3" strokeLinecap="round" fill="none" opacity=".45" />
+      <path d="M74 34 C 86 18, 104 16, 106 24" stroke="#7d0f20" strokeWidth="3" strokeLinecap="round" fill="none" opacity=".45" />
+      <path d="M22 18 C 26 12, 36 11, 42 14" stroke="#ffc2ca" strokeWidth="3.5" strokeLinecap="round" fill="none" opacity=".8" />
+      <path d="M110 18 C 106 12, 96 11, 90 14" stroke="#ffc2ca" strokeWidth="3.5" strokeLinecap="round" fill="none" opacity=".8" />
+      <path d="M12 26 C 14 46, 46 46, 66 36 C 82 6 122 0 120 26 C 118 46 86 46 66 36" stroke="#f7bd45" strokeWidth="1.6" fill="none" opacity=".7" />
+      <rect x="54" y="25" width="24" height="22" rx="10" fill="url(#bow-knot)" />
+      <ellipse cx="62" cy="31" rx="5" ry="3" fill="#fff" opacity=".45" />
     </svg>
   );
 }
