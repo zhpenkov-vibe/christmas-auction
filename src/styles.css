@@ -724,3 +724,11 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
   .ring { --size: 96px; }
   .env { width: 300px; height: 200px; }
 }
+
+/* Timeline contrast: upcoming steps and the track read clearly on the night sky. */
+.stepper::before { background: rgba(255,246,229,.22); box-shadow: inset 1px 1px 2px rgba(0,0,0,.35); }
+.step.todo .step-dot, .stepper.v-hero .step.todo .step-dot {
+  background: radial-gradient(circle at 35% 30%, #3f8f74, #286a54 70%); color: var(--cream);
+  box-shadow: inset 2px 3px 5px rgba(255,255,255,.25), inset -3px -4px 6px rgba(0,0,0,.3), 0 0 0 2px rgba(255,246,229,.35), 0 6px 10px -4px rgba(0,0,0,.55);
+}
+.step.todo .step-label { color: #e4efe9; }

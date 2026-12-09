@@ -43,7 +43,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
           <h2 id="join-h" className="h1">
             Which elf are you?
           </h2>
-          <span className="count-pill">{free === 0 ? 'All taken' : `${free} of ${RULES.ELVES} free`}</span>
+          <span className="count-pill">{free === 0 ? 'All taken' : `${free} of ${RULES.ELVES} left`}</span>
         </div>
 
         <div className="tags" role="group" aria-label="Elves">
