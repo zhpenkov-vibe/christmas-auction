@@ -192,8 +192,9 @@ export function Burst({ count = 48, at }: { count?: number; at?: { x: number; y:
   );
 }
 
-const TINTS_CREAM = ['#ffa8b6', '#ffe27a', '#9ff0c2', '#a9d8ff', '#ffbf8f', '#ff9ec7'];
-const TINTS_GOLD = ['#ffc23d', '#ff9a2e', '#ffe066', '#ff7f50'];
+// The title letters light up in the same colours as the garland bulbs.
+const TINTS_CREAM = ['#ff2b4a', '#19e36d', '#2fa8ff', '#ff4fd8', '#ffc400', '#ff7a00'];
+const TINTS_GOLD = ['#ff2b4a', '#ff7a00', '#19e36d', '#ff4fd8', '#2fa8ff'];
 
 /** The headline, letter by letter: they drop in when the page opens, then glow softly in shifting tints. */
 export function Title() {
@@ -211,7 +212,7 @@ export function Title() {
             style={{
               ['--i' as string]: n,
               ['--tint' as string]: tints[Math.floor(r() * tints.length)],
-              ['--dur' as string]: `${5 + r() * 6}s`,
+              ['--dur' as string]: `${4 + r() * 5}s`,
               ['--delay' as string]: `${-r() * 10}s`,
             }}
           >
