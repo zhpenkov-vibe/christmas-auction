@@ -198,33 +198,39 @@ const TINTS_GOLD = ['#ff2b4a', '#ff7a00', '#19e36d', '#ff4fd8', '#2fa8ff'];
 
 /** The headline, letter by letter: they drop in when the page opens, then glow softly in shifting tints. */
 export function Title() {
-  const r = useMemo(() => rng(1712), []);
-  let i = 0;
-  const word = (w: string, em: boolean) => (
-    <span className={`word${em ? ' em' : ''}`} aria-hidden="true">
-      {[...w].map((ch) => {
+  // Worked out once, so typing elsewhere on the page never restarts the letters.
+  const letters = useMemo(() => {
+    const r = rng(1712);
+    let i = 0;
+    const make = (w: string, em: boolean) =>
+      [...w].map((ch) => {
         const n = i++;
         const tints = em ? TINTS_GOLD : TINTS_CREAM;
-        return (
-          <span
-            key={n}
-            className="ltr"
-            style={{
-              ['--i' as string]: n,
-              ['--tint' as string]: tints[Math.floor(r() * tints.length)],
-              ['--dur' as string]: `${4 + r() * 5}s`,
-              ['--delay' as string]: `${-r() * 10}s`,
-            }}
-          >
-            {ch}
-          </span>
-        );
-      })}
+        return {
+          ch,
+          n,
+          style: {
+            ['--i' as string]: n,
+            ['--tint' as string]: tints[Math.floor(r() * tints.length)],
+            ['--dur' as string]: `${7 + r() * 7}s`,
+            ['--delay' as string]: `${-r() * 14}s`,
+          },
+        };
+      });
+    return { christmas: make('Christmas', false), auction: make('Auction', true) };
+  }, []);
+  const word = (list: typeof letters.christmas, em: boolean) => (
+    <span className={`word${em ? ' em' : ''}`} aria-hidden="true">
+      {list.map(({ ch, n, style }) => (
+        <span key={n} className="ltr" style={style}>
+          {ch}
+        </span>
+      ))}
     </span>
   );
   return (
     <h1 className="title vt-title" aria-label="Christmas Auction">
-      {word('Christmas', false)} {word('Auction', true)}
+      {word(letters.christmas, false)} {word(letters.auction, true)}
     </h1>
   );
 }

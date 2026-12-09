@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 
 /* ------------------------------------------------------------------
  * Hand-built illustrations: a paper-cut winter night and a sleigh.
@@ -207,13 +207,13 @@ function NearTile() {
 }
 
 function Layer({ name, children }: { name: 'far' | 'mid' | 'near'; children: React.ReactNode }) {
-  // Three copies side by side; the track slides by one tile and loops, seamlessly.
+  // Six copies side by side (enough for very wide screens); the track slides by one tile and loops, seamlessly.
   return (
     <div className={`layer ${name}`}>
       <div className="track">
-        {children}
-        {children}
-        {children}
+        {[0, 1, 2, 3, 4, 5].map((k) => (
+          <Fragment key={k}>{children}</Fragment>
+        ))}
       </div>
     </div>
   );

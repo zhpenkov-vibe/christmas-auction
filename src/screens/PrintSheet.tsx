@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { pad } from '../game';
 import type { Card } from '../types';
-import { Icon, defaultIcon, isPowerIcon } from '../ui';
+import { Icon, defaultIcon, isPowerIcon, whenLabel } from '../ui';
 
 /** Each batch of cards opens the print dialog once, even if this sheet mounts twice. */
 const printed = new WeakSet<Card[]>();
@@ -55,7 +55,7 @@ export function PrintSheet({ cards, onDone }: { cards: Card[]; onDone: () => voi
                     </span>
                     <h2 className="pc-title">{c.title}</h2>
                     <p className="pc-text">{c.text}</p>
-                    <div className="pc-foot">Power-up · use it after the gifts are opened</div>
+                    <div className="pc-foot">{whenLabel(c.when)}</div>
                   </div>
                 </div>
               </div>

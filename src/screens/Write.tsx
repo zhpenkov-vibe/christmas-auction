@@ -1,16 +1,17 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { Ctx } from '../App';
 import { backend } from '../backend';
 import { GAME_ID, RULES } from '../config';
 import { seal } from '../game';
-import type { Player } from '../types';
-import { CardBack, Icon, KindIcon, POWER_ICONS, PowerCard, defaultIcon, type PowerIcon } from '../ui';
+import type { Player, When } from '../types';
+import { CardBack, Icon, KindIcon, Modal, POWER_ICONS, PowerCard, WHEN_OPTIONS, defaultIcon, type PowerIcon } from '../ui';
 
 export interface Draft {
   stage: 'reveal' | 'form';
   title: string;
   text: string;
   icon?: PowerIcon;
+  when?: When;
 }
 
 /** The author keeps a copy of their own card on their phone only, so they can look back at it. */
@@ -23,6 +24,9 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
   const [busy, setBusy] = useState(false);
   const { title, text } = draft;
   const icon = draft.icon ?? defaultIcon(kind);
+  const when: When = draft.when ?? 'anytime';
+  const [confirming, setConfirming] = useState(false);
+  const closeConfirm = useCallback(() => setConfirming(false), []);
   const ready = title.trim().length > 0 && text.trim().length > 0 && !busy;
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
 
@@ -34,7 +38,8 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
     }
     setBusy(true);
     try {
-      const card = { kind, title: title.trim(), text: text.trim(), icon, createdAt: Date.now() };
+      setConfirming(false);
+      const card = { kind, title: title.trim(), text: text.trim(), icon, when, createdAt: Date.now() };
       await backend.createCard(card);
       try {
         localStorage.setItem(myCardKey(ctx.uid), JSON.stringify(card));
@@ -83,7 +88,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
   return (
     <div className="write">
       <div className="write-card">
-        <PowerCard kind={kind} num="??" title={title || 'Your card name'} text={text || 'What happens when someone uses it.'} dim={!title && !text} icon={icon} className="vt-card big" />
+        <PowerCard kind={kind} num="??" title={title || 'Your card name'} text={text || 'What happens when someone uses it.'} dim={!title && !text} icon={icon} when={when} className="vt-card big" />
       </div>
 
       <section className="panel write-form" aria-labelledby="write-h">
@@ -126,12 +131,44 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
           </div>
         </div>
 
-        <button className="btn btn-red" disabled={!ready} onClick={submit}>
+        <div className="field">
+          <span className="field-label" id="when-label">
+            When can it be used?
+          </span>
+          <div className="seg" role="radiogroup" aria-labelledby="when-label">
+            {WHEN_OPTIONS.map((o) => (
+              <button key={o.value} role="radio" aria-checked={when === o.value} className={`seg-opt${when === o.value ? ' on' : ''}`} onClick={() => set({ when: o.value })}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button className="btn btn-red" disabled={!ready} onClick={() => setConfirming(true)}>
           <Icon name="lock" size={20} />
           {busy ? 'Sealing…' : 'Seal the envelope'}
         </button>
-        <p className="fine">Once sealed it can’t be changed. It joins the pool anonymously.</p>
       </section>
+
+      {confirming && (
+        <Modal
+          title="Seal the envelope?"
+          onClose={closeConfirm}
+          actions={
+            <>
+              <button className="btn btn-ghost" onClick={closeConfirm}>
+                Keep editing
+              </button>
+              <button className="btn btn-red" data-autofocus onClick={submit} disabled={busy}>
+                <Icon name="lock" size={18} />
+                Seal it
+              </button>
+            </>
+          }
+        >
+          <p className="modal-text">Once it’s sealed you can’t change it. Your card joins the pool anonymously.</p>
+        </Modal>
+      )}
     </div>
   );
 }

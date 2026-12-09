@@ -1,6 +1,8 @@
 export type Kind = 'nice' | 'naughty';
 /** open: elves can join and write. closed: the admin stopped submissions (e.g. right before printing). */
 export type Phase = 'open' | 'closed';
+/** When a power-up may be played at the party. */
+export type When = 'anytime' | 'after';
 
 export interface Player {
   elf: number;
@@ -26,6 +28,8 @@ export interface Card {
   text: string;
   /** Icon name chosen by the writer (see POWER_ICONS). */
   icon?: string;
+  /** When it can be used; older cards may not have it. */
+  when?: When;
   createdAt: number;
 }
 

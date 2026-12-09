@@ -56,7 +56,7 @@ export function Draw({ ctx, me }: { ctx: Ctx; me: Player }) {
           <CardBack className="deck-card c1" />
           <CardBack className="deck-card c2" />
           <CardBack className="deck-card c3" />
-          <CardBack className="deck-card c4 vt-card">
+          <CardBack className={`deck-card c4${shuffling ? ' vt-card' : ''}`}>
             <Icon name="gift" size={34} stroke={1.8} />
             <span>{shuffling ? 'Shuffling…' : 'Tap to draw'}</span>
           </CardBack>

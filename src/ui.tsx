@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { Kind } from './types';
+import { useEffect, useRef } from 'react';
+import type { Kind, When } from './types';
 
 const PATHS = {
   gift: 'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C10 4 6 4 6 7s6 1 6 1 6 2 6-1-4-3-6 1',
@@ -30,6 +31,12 @@ const PATHS = {
 export const POWER_ICONS = ['star', 'gift', 'bell', 'tree', 'snowflake', 'candy', 'stocking', 'zap', 'swap', 'music', 'dice', 'coal'] as const;
 export type PowerIcon = (typeof POWER_ICONS)[number];
 export const defaultIcon = (kind: Kind): PowerIcon => (kind === 'nice' ? 'star' : 'coal');
+export const WHEN_OPTIONS: { value: When; label: string }[] = [
+  { value: 'anytime', label: 'Use anytime' },
+  { value: 'after', label: 'Use after the auction' },
+];
+export const whenLabel = (w: unknown) => WHEN_OPTIONS.find((o) => o.value === w)?.label ?? 'Christmas Auction';
+
 export const isPowerIcon = (x: unknown): x is PowerIcon => typeof x === 'string' && (POWER_ICONS as readonly string[]).includes(x);
 
 export type IconName = keyof typeof PATHS;
@@ -46,7 +53,7 @@ export function KindIcon({ kind, size = 32 }: { kind: Kind; size?: number }) {
   return <Icon name={kind === 'nice' ? 'star' : 'coal'} size={size} stroke={1.8} />;
 }
 
-export function PowerCard({ kind, title, text, num, dim, style, className = '', icon }: { kind: Kind; title: string; text: string; num?: string; dim?: boolean; style?: CSSProperties; className?: string; icon?: PowerIcon }) {
+export function PowerCard({ kind, title, text, num, dim, style, className = '', icon, when }: { kind: Kind; title: string; text: string; num?: string; dim?: boolean; style?: CSSProperties; className?: string; icon?: PowerIcon; when?: When }) {
   return (
     <div className={`pcard ${kind}${dim ? ' dim' : ''} ${className}`} style={style}>
       <span className="pcard-top">
@@ -58,7 +65,7 @@ export function PowerCard({ kind, title, text, num, dim, style, className = '', 
       </span>
       <span className="pcard-title">{title}</span>
       <span className="pcard-text">{text}</span>
-      <span className="pcard-foot">Christmas Auction</span>
+      <span className="pcard-foot">{whenLabel(when)}</span>
     </div>
   );
 }
@@ -98,5 +105,38 @@ export function Stepper({ current, variant }: { current: StepKey; variant: 'hero
         );
       })}
     </ol>
+  );
+}
+
+/** A small clay dialog. Escape or the backdrop cancels; focus starts on the main action. */
+export function Modal({ title, children, onClose, actions, labelId = 'modal-title' }: { title: string; children?: ReactNode; onClose: () => void; actions: ReactNode; labelId?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    box.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'Tab' && box.current) {
+        const f = [...box.current.querySelectorAll<HTMLElement>('button:not(:disabled)')];
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      prev?.focus?.({ preventScroll: true });
+    };
+  }, [onClose]);
+  return (
+    <div className="modal-scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby={labelId} ref={box}>
+        <h2 id={labelId} className="h1">{title}</h2>
+        {children}
+        <div className="modal-actions">{actions}</div>
+      </div>
+    </div>
   );
 }

@@ -246,7 +246,11 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
 .deck .c1 { transform: rotate(-10deg) translate(-24px, 8px); }
 .deck .c2 { transform: rotate(9deg) translate(22px, 6px); }
 .deck .c3 { transform: rotate(-3deg) translate(-4px, 2px); }
-.deck .c4 { animation: nudge 5s ease-in-out infinite; }
+.deck .c1 { animation: deal .7s .15s var(--ease-pop) backwards; }
+.deck .c2 { animation: deal .7s .25s var(--ease-pop) backwards; }
+.deck .c3 { animation: deal .7s .35s var(--ease-pop) backwards; }
+.deck .c4 { animation: deal .7s .45s var(--ease-pop) backwards, nudge 5s 1.6s ease-in-out infinite; }
+@keyframes deal { from { opacity: 0; transform: translateY(-70px) rotate(0deg) scale(.96); } }
 .deck.shuffling .c1 { animation: riffleL .55s ease-in-out 2; }
 .deck.shuffling .c2 { animation: riffleR .55s ease-in-out 2; }
 .deck.shuffling .c3 { animation: riffleL .55s .08s ease-in-out 2; }
@@ -553,10 +557,16 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
 }
 
 /* ---------- Envelope: tilts toward the cursor and catches the light ---------- */
-.env { --rx: 0deg; --ry: 0deg; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .8s var(--ease), box-shadow .6s ease; }
+.env { --rx: 0deg; --ry: 0deg; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .8s var(--ease), box-shadow .6s ease; transform-style: preserve-3d; will-change: transform; }
+.env-body { transform-style: preserve-3d; }
+/* The seal sits a little above the paper, so it travels with the tilt and shows a hint of depth. */
+.env-seal { transform: translateZ(18px); backface-visibility: hidden; }
+.env-seal svg { shape-rendering: geometricPrecision; }
 .env.lit { transition: transform .12s linear, box-shadow .6s ease; box-shadow: inset 6px 8px 14px rgba(255,255,255,.35), inset -8px -10px 16px rgba(0,0,0,.2), calc(var(--ry) * -1.4) 34px 60px -18px rgba(0,0,0,.72); }
 .env-flap { z-index: 1; }
 .env-seal { z-index: 2; }
+.env.animate .env-seal { animation-name: stampZ; }
+@keyframes stampZ { 0% { opacity: 0; transform: translateZ(18px) scale(2.2) rotate(-25deg); } 60% { opacity: 1; transform: translateZ(18px) scale(.9) rotate(4deg); } 100% { transform: translateZ(18px); } }
 
 /* ---------- Lights-out easter egg ---------- */
 .lights-out { position: fixed; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(ellipse at 50% 30%, rgba(0,6,4,.35), rgba(0,6,4,.62)); opacity: 0; transition: opacity 1.4s ease; display: flex; align-items: flex-start; justify-content: center; }
@@ -570,13 +580,13 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
 ::view-transition-old(sleigh) { display: none; }
 ::view-transition-new(sleigh) { animation: none; }
 
-@keyframes pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-33.3333%, 0, 0); } }
+@keyframes pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-100% / 6), 0, 0); } }
 /* Only "Christmas" changes colour; "Auction" stays gold. */
 .title .word.em .ltr { animation: none; }
 .app:not(.settled) .title .word.em .ltr { animation: letterIn .9s var(--ease-pop) backwards; animation-delay: calc(var(--i) * 45ms + 150ms); }
 @keyframes tint {
-  0%, 22%, 100% { color: var(--base); text-shadow: 0 6px 0 rgba(0,0,0,.22); }
-  42%, 62% { color: var(--tint); text-shadow: 0 6px 0 rgba(0,0,0,.22), 0 0 14px color-mix(in srgb, var(--tint) 75%, transparent), 0 0 34px color-mix(in srgb, var(--tint) 45%, transparent); }
+  0%, 38%, 62%, 100% { color: var(--base); text-shadow: 0 6px 0 rgba(0,0,0,.22); }
+  50% { color: color-mix(in srgb, var(--tint) 80%, var(--base)); text-shadow: 0 6px 0 rgba(0,0,0,.22), 0 0 12px color-mix(in srgb, var(--tint) 35%, transparent); }
 }
 @keyframes glowPulse { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
 @keyframes sparkOrbit { 0% { transform: rotate(var(--a)) translateY(-185px) scale(1); opacity: 1; } 50% { opacity: .4; transform: rotate(calc(var(--a) + 180deg)) translateY(-196px) scale(.6); } 100% { transform: rotate(calc(var(--a) + 360deg)) translateY(-185px) scale(1); opacity: 1; } }
@@ -654,3 +664,63 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
 .pc-title { margin: 0; font-family: var(--display); font-weight: 900; font-size: 17pt; line-height: 1.1; overflow-wrap: anywhere; }
 .pc-text { margin: 0; flex: 1 1 auto; display: flex; align-items: center; font-size: 12.5pt; line-height: 1.4; overflow-wrap: anywhere; }
 .pc-foot { align-self: stretch; padding-top: 2.5mm; border-top: 0.4mm dashed rgba(42,30,20,.3); font-family: var(--hand); font-weight: 800; font-size: 9pt; letter-spacing: .1em; text-transform: uppercase; color: #6b5a48; }
+
+/* ---------- When-can-it-be-used switch ---------- */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: 22px; background: #123f31; box-shadow: var(--clay-sunk); }
+.seg-opt { min-height: 46px; padding: 8px 10px; border: none; border-radius: 17px; font-weight: 800; font-size: 14px; line-height: 1.2; color: var(--mint); background: transparent; cursor: pointer; transition: background .25s ease, color .25s ease, box-shadow .25s ease; }
+.seg-opt.on { color: var(--ink); background: linear-gradient(160deg, #ffd673, var(--gold)); box-shadow: inset 3px 4px 8px rgba(255,255,255,.6), inset -4px -5px 10px rgba(150,90,0,.35), 0 8px 16px -8px rgba(247,189,69,.6); }
+.seg-opt:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Modal ---------- */
+.modal-scrim { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(3,14,10,.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: scrimIn .25s ease both; }
+.modal { width: min(420px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 30px 26px 24px; border-radius: 36px; text-align: center; background: linear-gradient(170deg, #1f604c, #174b3b); box-shadow: var(--clay-dark), 0 40px 80px -20px rgba(0,0,0,.8); animation: modalIn .4s var(--ease-pop) both; }
+.modal .h1 { margin: 0; }
+.modal-text { margin: 0; color: var(--mint); font-size: 15px; line-height: 1.5; }
+.modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.modal-actions .btn { min-height: 52px; font-size: 15px; }
+@keyframes scrimIn { from { opacity: 0; } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .modal-scrim, .modal { animation: none; } }
+
+/* ---------- Desktop: everything fits one screen ---------- */
+@media (min-width: 980px) {
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  .stage { padding-bottom: 40px; }
+  .has-rail .stage { padding-top: 48px; }
+
+  /* Write: header on one line, icons in one row, tighter fields. */
+  .write-form { gap: 14px; padding: 30px 30px 26px; }
+  .write-form .panel-head.stacked { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px 12px; }
+  .write-form .panel-head.stacked .pill { order: 2; }
+  .write-form .field { gap: 7px; }
+  .write-form .input { min-height: 50px; }
+  .write-form textarea.input { min-height: 80px; padding: 12px 18px; }
+  .write-form .icon-pick { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+  .write-form .icon-opt { min-height: 0; border-radius: 13px; }
+  .write-form .icon-opt svg { width: 19px; height: 19px; }
+  .write-form .seg-opt { min-height: 42px; }
+
+  /* Desk: drawers side by side, a little tighter overall. */
+  .desk { gap: 16px; }
+  .desk-drawers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .print-box { padding: 22px; gap: 10px; }
+}
+@media (min-width: 980px) and (max-height: 720px) {
+  .write-card .pcard.big { width: 240px; padding: 20px; gap: 10px; }
+  .write-card .pcard.big .pcard-icon { width: 64px; height: 64px; margin-top: 4px; }
+  .write-card .pcard.big .pcard-title { font-size: 19px; }
+  .write-card .pcard.big .pcard-text { font-size: 14px; }
+  .write-form { gap: 11px; padding: 24px 26px 22px; }
+  .write-form .h1 { font-size: 23px; }
+  .write-form textarea.input { min-height: 68px; }
+  .write-form .input { min-height: 46px; }
+  .write-form .btn { min-height: 50px; }
+  .title { font-size: clamp(40px, 4.4vw, 58px); }
+  .tag { min-height: 64px; padding-top: 14px; }
+  .join-panel { padding: 36px 26px 22px; }
+  .deck, .flip { width: 200px; height: 280px; }
+  .desk-progress { padding: 20px; }
+  .ring { --size: 96px; }
+  .env { width: 300px; height: 200px; }
+}
