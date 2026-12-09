@@ -3,7 +3,7 @@ import { backend } from './backend';
 import { EVENT_LABEL } from './config';
 import { GameError, isAdmin, newGame, pad, playerByUid } from './game';
 import type { Game } from './types';
-import { Garland, Reindeer, Snow } from './fx';
+import { Aurora, Bow, Burst, Garland, Reindeer, Snow, Tilt, Title } from './fx';
 import { Icon, PowerCard, Stepper, type StepKey } from './ui';
 import { Join } from './screens/Join';
 import { Draw } from './screens/Draw';
@@ -29,6 +29,7 @@ export default function App() {
   const [view, setView] = useState<'card' | 'admin'>('admin');
   const [draft, setDraft] = useState<Draft>({ stage: 'reveal', title: '', text: '' });
   const [toastMsg, setToastMsg] = useState<{ text: string; err: boolean; key: number } | null>(null);
+  const [catchAt, setCatchAt] = useState<{ x: number; y: number; key: number } | null>(null);
 
   useEffect(() => {
     backend.ready().then(setUid).catch((e: Error) => setFatal(`Could not sign in: ${e.message}`));
@@ -102,9 +103,17 @@ export default function App() {
 
   return (
     <div className="page">
+      <Aurora />
       <Snow />
       <Garland />
-      <Reindeer onCatch={() => toast(CATCH_LINES[Math.floor(Math.random() * CATCH_LINES.length)])} />
+      <Reindeer
+        onCatch={(at) => {
+          setCatchAt({ ...at, key: Date.now() });
+          window.setTimeout(() => setCatchAt(null), 1900);
+          toast(CATCH_LINES[Math.floor(Math.random() * CATCH_LINES.length)]);
+        }}
+      />
+      {catchAt && <Burst key={catchAt.key} count={36} at={catchAt} />}
 
       <div className="shell">
         <header className="hero">
@@ -123,16 +132,16 @@ export default function App() {
               </span>
             )}
           </div>
-          <h1 className="title">
-            Christmas <em>Auction</em>
-          </h1>
+          <Title />
           <p className="lede">Write one secret power-up for our gift auction. Every power-up is anonymous.</p>
           <div className={`hero-row${showPreview ? ' with-preview' : ''}`}>
             <Stepper current={step} />
             {showPreview && (
               <div className="hero-extra hero-preview">
                 <span className="hero-preview-label">Live preview</span>
-                <PowerCard kind={me!.kind!} num="??" title={draft.title || 'Your card name'} text={draft.text || 'What happens when someone uses it.'} dim={!draft.title && !draft.text} className="float" />
+                <Tilt max={16}>
+                  <PowerCard kind={me!.kind!} num="??" title={draft.title || 'Your card name'} text={draft.text || 'What happens when someone uses it.'} dim={!draft.title && !draft.text} />
+                </Tilt>
               </div>
             )}
           </div>
@@ -151,7 +160,10 @@ export default function App() {
               </button>
             </div>
           )}
-          <div className="stage-card">{screen}</div>
+          <div className="stage-card" key={`${step}-${view}-${loading}`}>
+            <Bow />
+            {screen}
+          </div>
         </main>
       </div>
 

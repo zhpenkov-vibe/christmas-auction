@@ -65,7 +65,7 @@ export type StepKey = (typeof STEPS)[number]['key'];
 export function Stepper({ current }: { current: StepKey }) {
   const at = STEPS.findIndex((s) => s.key === current);
   return (
-    <ol className="stepper" aria-label="Your progress">
+    <ol className="stepper" aria-label="Your progress" style={{ ['--p' as string]: current === 'sealed' ? 1 : at / (STEPS.length - 1) }}>
       {STEPS.map((s, i) => {
         const state = i < at || current === 'sealed' ? 'done' : i === at ? 'now' : 'todo';
         return (

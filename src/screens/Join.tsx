@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Ctx } from '../App';
 import { RULES } from '../config';
 import { join, pad } from '../game';
@@ -8,6 +8,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
   const [sel, setSel] = useState<number | null>(null);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const free = RULES.ELVES - Object.keys(game.players).length;
   const selTaken = sel !== null && !!game.players[String(sel)];
@@ -34,18 +35,23 @@ export function Join({ ctx }: { ctx: Ctx }) {
           const p = game.players[String(elf)];
           const isSel = sel === elf && !p;
           return (
-            <button
-              key={elf}
-              className={`tag${p ? ' taken' : ''}${isSel ? ' sel' : ''}`}
-              disabled={!!p}
-              aria-pressed={isSel}
-              aria-label={p ? `Elf ${pad(elf)}, taken by ${p.name}` : `Elf ${pad(elf)}, free`}
-              onClick={() => setSel(isSel ? null : elf)}
-            >
-              <span className="tag-hole" aria-hidden="true" />
-              <span className="tag-num">{pad(elf)}</span>
-              <span className="tag-name">{p ? p.name : isSel ? name.trim() || 'you!' : 'free'}</span>
-            </button>
+            <span key={elf} className="tag-wrap" style={{ ['--i' as string]: i }}>
+              <button
+                className={`tag${p ? ' taken' : ''}${isSel ? ' sel' : ''}`}
+                disabled={!!p}
+                aria-pressed={isSel}
+                aria-label={p ? `Elf ${pad(elf)}, taken by ${p.name}` : `Elf ${pad(elf)}, free`}
+                onClick={() => {
+                  setSel(isSel ? null : elf);
+                  // Next thing to do is type a name, so go straight there.
+                  if (!isSel && !name.trim()) window.setTimeout(() => nameRef.current?.focus(), 120);
+                }}
+              >
+                <span className="tag-hole" aria-hidden="true" />
+                <span className="tag-num">{pad(elf)}</span>
+                <span className="tag-name">{p ? p.name : isSel ? name.trim() || 'you!' : 'free'}</span>
+              </button>
+            </span>
           );
         })}
       </div>
@@ -53,6 +59,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
       <label className="field">
         <span className="field-label">Your name on the tag</span>
         <input
+          ref={nameRef}
           className="input hand"
           value={name}
           maxLength={14}

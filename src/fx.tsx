@@ -14,9 +14,17 @@ function rng(seed: number) {
 
 const BULB_COLORS = ['#ff4d5e', '#f4b740', '#5fd38d', '#fff6e5', '#ff8a5b'];
 
-/** A string of twinkling lights across the top of the page: one bulb in each dip of the wire. */
+/** A string of twinkling lights across the top. One bulb in each dip of the wire; click one to switch it off and on. */
 export function Garland() {
   const bulbs = 18;
+  const [off, setOff] = useState<Set<number>>(() => new Set());
+  const toggle = (i: number) =>
+    setOff((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
   return (
     <div className="garland" aria-hidden="true">
       <svg className="garland-wire" viewBox="0 0 100 10" preserveAspectRatio="none">
@@ -25,12 +33,14 @@ export function Garland() {
       {Array.from({ length: bulbs }, (_, i) => (
         <span
           key={i}
-          className="bulb"
+          className={`bulb${off.has(i) ? ' off' : ''}`}
+          onClick={() => toggle(i)}
           style={{
             left: `${((i + 0.5) / bulbs) * 100}%`,
             ['--c' as string]: BULB_COLORS[i % BULB_COLORS.length],
             ['--d' as string]: `${(i * 0.53) % 2.8}s`,
             ['--r' as string]: `${i % 2 ? 7 : -7}deg`,
+            ['--i' as string]: i,
           }}
         />
       ))}
@@ -103,7 +113,7 @@ function SleighArt() {
   );
 }
 
-export function Reindeer({ onCatch }: { onCatch: () => void }) {
+export function Reindeer({ onCatch }: { onCatch: (at: { x: number; y: number }) => void }) {
   const [flight, setFlight] = useState<{ id: number; top: number; dur: number } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => {
@@ -128,8 +138,8 @@ export function Reindeer({ onCatch }: { onCatch: () => void }) {
       aria-label="A reindeer sleigh flies by. Catch it!"
       style={{ top: flight.top, animationDuration: `${flight.dur}s` }}
       onAnimationEnd={() => setFlight(null)}
-      onClick={() => {
-        onCatch();
+      onClick={(e) => {
+        onCatch({ x: e.clientX, y: e.clientY });
         setFlight(null);
       }}
     >
@@ -141,7 +151,7 @@ export function Reindeer({ onCatch }: { onCatch: () => void }) {
 }
 
 /** One-shot confetti burst. */
-export function Burst({ count = 48 }: { count?: number }) {
+export function Burst({ count = 48, at }: { count?: number; at?: { x: number; y: number } }) {
   const bits = useMemo(() => {
     const r = rng(77);
     const colors = ['#d7263d', '#f4b740', '#fff6e5', '#5fd38d', '#ff8a5b'];
@@ -156,7 +166,7 @@ export function Burst({ count = 48 }: { count?: number }) {
     }));
   }, [count]);
   return (
-    <div className="burst" aria-hidden="true">
+    <div className={`burst${at ? ' fixed' : ''}`} aria-hidden="true" style={at ? { left: at.x, top: at.y } : undefined}>
       {bits.map((b, i) => (
         <i
           key={i}
@@ -172,5 +182,99 @@ export function Burst({ count = 48 }: { count?: number }) {
         />
       ))}
     </div>
+  );
+}
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Tilts its content toward the pointer with a soft glare, on devices with a real mouse. */
+export function Tilt({ children, max = 12, radius = 22, className = '' }: { children: React.ReactNode; max?: number; radius?: number; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        el.style.setProperty('--rx', `${(0.5 - py) * max}deg`);
+        el.style.setProperty('--ry', `${(px - 0.5) * max}deg`);
+        el.style.setProperty('--gx', `${px * 100}%`);
+        el.style.setProperty('--gy', `${py * 100}%`);
+        el.classList.add('tilting');
+      });
+    };
+    const leave = () => {
+      cancelAnimationFrame(raf);
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+      el.classList.remove('tilting');
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerleave', leave);
+    };
+  }, [max]);
+  return (
+    <div ref={ref} className={`tilt ${className}`} style={{ ['--radius' as string]: `${radius}px` }}>
+      {children}
+      <span className="glare" aria-hidden="true" />
+    </div>
+  );
+}
+
+/** The headline, letter by letter: they drop in like ornaments and hop when you hover them. */
+export function Title() {
+  let i = 0;
+  const word = (w: string, em: boolean) => (
+    <span className={`word${em ? ' em' : ''}`} aria-hidden="true">
+      {[...w].map((ch) => {
+        const n = i++;
+        return (
+          <span key={n} className="ltr" style={{ ['--i' as string]: n }}>
+            {ch}
+          </span>
+        );
+      })}
+    </span>
+  );
+  return (
+    <h1 className="title" aria-label="Christmas Auction">
+      {word('Christmas', false)} {word('Auction', true)}
+    </h1>
+  );
+}
+
+/** Slow, soft northern-lights glow behind everything. */
+export function Aurora() {
+  return (
+    <div className="aurora" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </div>
+  );
+}
+
+/** A gift bow that sits on top of the main panel. */
+export function Bow() {
+  return (
+    <svg className="bow" viewBox="0 0 96 52" width="96" height="52" aria-hidden="true">
+      <g fill="#f4b740" stroke="#a9741a" strokeWidth="2" strokeLinejoin="round">
+        <path d="M46 26 L33 50 L39 46 L42 52 L50 28 Z" />
+        <path d="M50 26 L63 50 L57 46 L54 52 L46 28 Z" />
+        <path d="M48 26 C 34 4, 6 2, 9 19 C 12 33, 36 31, 48 26 Z" />
+        <path d="M48 26 C 62 4, 90 2, 87 19 C 84 33, 60 31, 48 26 Z" />
+        <path d="M22 16 C 28 15, 36 19, 42 24" fill="none" stroke="#ffe3a1" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M74 16 C 68 15, 60 19, 54 24" fill="none" stroke="#ffe3a1" strokeWidth="2.2" strokeLinecap="round" />
+        <rect x="41" y="19" width="14" height="14" rx="5" />
+      </g>
+    </svg>
   );
 }

@@ -5,6 +5,7 @@ import { GAME_ID, RULES } from '../config';
 import { seal } from '../game';
 import type { Player } from '../types';
 import { CardBack, Icon, KindIcon, PowerCard } from '../ui';
+import { Tilt } from '../fx';
 
 export interface Draft {
   stage: 'reveal' | 'form';
@@ -61,16 +62,21 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
   if (draft.stage === 'reveal') {
     return (
       <div className="screen center">
-        <div className="flip" aria-hidden="true">
-          <div className="flip-inner">
-            <CardBack style={{ position: 'absolute', inset: 0 }} />
-            <div className={`kind-face ${kind}`}>
-              <span className="kind-face-icon">
-                <KindIcon kind={kind} size={46} />
-              </span>
-              <span className="kind-face-word">{nice ? 'Nice' : 'Naughty'}</span>
+        <div className={`reveal ${kind}`}>
+          <span className="rays" aria-hidden="true" />
+          <Tilt max={16} radius={20}>
+            <div className="flip" aria-hidden="true">
+              <div className="flip-inner">
+                <CardBack style={{ position: 'absolute', inset: 0 }} />
+                <div className={`kind-face ${kind}`}>
+                  <span className="kind-face-icon">
+                    <KindIcon kind={kind} size={46} />
+                  </span>
+                  <span className="kind-face-word">{nice ? 'Nice' : 'Naughty'}</span>
+                </div>
+              </div>
             </div>
-          </div>
+          </Tilt>
         </div>
         <div className="screen-head">
           <h2 className="h1">{nice ? 'You got Nice!' : 'Ooh, Naughty!'}</h2>
@@ -95,7 +101,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
       <label className="field">
         <span className="field-label">
           Card name
-          <span className="count">
+          <span className={`count${title.length > RULES.TITLE_MAX - 5 ? ' warn' : ''}`}>
             {title.length}/{RULES.TITLE_MAX}
           </span>
         </span>
@@ -104,7 +110,7 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
       <label className="field">
         <span className="field-label">
           What happens when it’s used?
-          <span className="count">
+          <span className={`count${text.length > RULES.TEXT_MAX - 15 ? ' warn' : ''}`}>
             {text.length}/{RULES.TEXT_MAX}
           </span>
         </span>

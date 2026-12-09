@@ -4,6 +4,7 @@ import { RULES } from '../config';
 import { draw, poolLeft } from '../game';
 import type { Player } from '../types';
 import { CardBack, Icon } from '../ui';
+import { Tilt } from '../fx';
 
 function Pips({ total, left, kind }: { total: number; left: number; kind: 'nice' | 'naughty' }) {
   return (
@@ -40,6 +41,7 @@ export function Draw({ ctx, me }: { ctx: Ctx; me: Player }) {
         <p className="sub">Tap the deck to draw your card.</p>
       </div>
 
+      <Tilt max={14} radius={20} className="deck-tilt">
       <button className={`deck${shuffling ? ' shuffling' : ''}`} onClick={pick} aria-label="Draw your card" disabled={shuffling}>
         <CardBack style={{ position: 'absolute', inset: 0, rotate: '-7deg', translate: '-14px 6px' }} />
         <CardBack style={{ position: 'absolute', inset: 0, rotate: '6deg', translate: '12px 4px' }} />
@@ -48,6 +50,7 @@ export function Draw({ ctx, me }: { ctx: Ctx; me: Player }) {
           <span>{shuffling ? 'Shuffling…' : 'Tap to draw'}</span>
         </CardBack>
       </button>
+      </Tilt>
 
       <div className="pool">
         <Pips total={RULES.NICE} left={left.nice} kind="nice" />

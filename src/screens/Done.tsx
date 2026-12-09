@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Ctx } from '../App';
 import { EVENT_LABEL, GAME_ID } from '../config';
 import { pad } from '../game';
-import { Burst } from '../fx';
+import { Burst, Tilt } from '../fx';
 import type { NewCard, Player } from '../types';
 import { Icon, PowerCard } from '../ui';
 import { myCardKey } from './Write';
@@ -36,6 +36,7 @@ export function Done({ ctx, me }: { ctx: Ctx; me: Player }) {
   return (
     <div className="screen center">
       {celebrate && <Burst />}
+      <Tilt max={14} radius={16}>
       <div className={`env${celebrate ? ' animate' : ''}`} aria-hidden="true">
         <div className="env-body">
           <div className="env-flap" />
@@ -45,6 +46,7 @@ export function Done({ ctx, me }: { ctx: Ctx; me: Player }) {
           <span className="env-no">Elf {pad(me.elf)}</span>
         </div>
       </div>
+      </Tilt>
 
       <div className="screen-head">
         <h2 className="h1">Sealed, {me.name}!</h2>
