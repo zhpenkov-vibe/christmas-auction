@@ -27,7 +27,11 @@ Until Firebase is configured, the app runs in demo mode: data lives in your brow
 3. **Build → Firestore Database → Create database.** Pick a European location and start in production mode.
 4. **Firestore → Rules:** replace everything with [`firestore.rules`](firestore.rules) and click **Publish**. Elves can add cards; only Elf 01 can read them.
 5. **Project settings (gear) → General → Your apps → Web (`</>`).** Register an app and copy the `firebaseConfig` object.
-6. Paste it into [`src/config.ts`](src/config.ts) in place of `null`, then commit and push. The web config is not a secret; the rules protect the data.
+6. Keep the values out of the repo. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**, one per value:
+   `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`.
+   The deploy workflow passes them to the build. Re-run the workflow (or push) to go live.
+   For local runs, copy `.env.example` to `.env.local` (git-ignored) and fill it in.
+   Note: a browser app has to ship these values to the browser, so they end up in the built JavaScript on the live site. That's expected for Firebase; the rules protect the data.
 7. **Authentication → Settings → Authorized domains:** add `zhpenkov-vibe.github.io`.
 
 ## Hosting

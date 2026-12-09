@@ -1,13 +1,25 @@
 import type { FirebaseOptions } from 'firebase/app';
 
+const env = import.meta.env;
+
 /**
- * Paste your Firebase web app config here (Firebase console → Project settings → Your apps → Web app).
- * This config is not a secret: it is meant to ship in the browser. Access is guarded by firestore.rules.
+ * Firebase web app config, read at build time from VITE_FIREBASE_* variables
+ * (GitHub Actions secrets for the live site, `.env.local` on your machine). Nothing is kept in the repo.
+ * Access to the data is guarded by firestore.rules.
  *
- * While it is null, the app runs in DEMO MODE: data lives in this browser only and syncs between tabs,
+ * Without these values the app runs in DEMO MODE: data lives in this browser only and syncs between tabs,
  * which is handy for trying the whole flow alone.
  */
-export const firebaseConfig: FirebaseOptions | null = null;
+export const firebaseConfig: FirebaseOptions | null = env.VITE_FIREBASE_API_KEY
+  ? {
+      apiKey: env.VITE_FIREBASE_API_KEY,
+      authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+      projectId: env.VITE_FIREBASE_PROJECT_ID,
+      storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+      messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+      appId: env.VITE_FIREBASE_APP_ID,
+    }
+  : null;
 
 /** Shown in the header. */
 export const EVENT_LABEL = '17 Dec · 13:00';

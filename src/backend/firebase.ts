@@ -31,26 +31,43 @@ export function createFirebaseBackend(config: FirebaseOptions, gameId: string): 
     mode: 'firebase',
     ready: () => uidPromise,
     subscribeGame(cb, onError) {
-      return onSnapshot(
-        gameRef,
-        (snap) => cb(snap.exists() ? (snap.data() as Game) : null),
-        (e) => onError?.(e),
+      // The rules only let signed-in elves read, so listen once sign-in is done.
+      let stop: (() => void) | null = null;
+      let cancelled = false;
+      uidPromise.then(
+        () => {
+          if (cancelled) return;
+          stop = onSnapshot(
+            gameRef,
+            (snap) => cb(snap.exists() ? (snap.data() as Game) : null),
+            (e) => onError?.(e),
+          );
+        },
+        (e: Error) => onError?.(e),
       );
+      return () => {
+        cancelled = true;
+        stop?.();
+      };
     },
     async transactGame(fn) {
+      await uidPromise;
       await runTransaction(db, async (tx) => {
         const snap = await tx.get(gameRef);
         tx.set(gameRef, fn(snap.exists() ? (snap.data() as Game) : newGame()));
       });
     },
     async createCard(card: NewCard) {
+      await uidPromise;
       return (await addDoc(cardsCol, card)).id;
     },
     async listCards() {
+      await uidPromise;
       const snap = await getDocs(cardsCol);
       return snap.docs.map((d) => ({ ...(d.data() as NewCard), id: d.id }));
     },
     async resetAll() {
+      await uidPromise;
       const snap = await getDocs(cardsCol);
       await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
       await setDoc(gameRef, newGame());
