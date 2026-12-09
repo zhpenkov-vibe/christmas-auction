@@ -193,7 +193,7 @@ export function Burst({ count = 48, at }: { count?: number; at?: { x: number; y:
 }
 
 // The title letters light up in the same colours as the garland bulbs.
-const TINTS_CREAM = ['#ff2b4a', '#19e36d', '#2fa8ff', '#ff4fd8', '#ffc400', '#ff7a00'];
+const TINTS_CREAM = ['#ff2b4a', '#ffc400', '#2fa8ff', '#19e36d'];
 const TINTS_GOLD = ['#ff2b4a', '#ff7a00', '#19e36d', '#ff4fd8', '#2fa8ff'];
 
 /** The headline, letter by letter: they drop in when the page opens, then glow softly in shifting tints. */
