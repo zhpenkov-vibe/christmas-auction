@@ -13,6 +13,8 @@ const PATHS = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   printer: 'M6 9V3h12v6M6 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-2M7 14h10v7H7z',
   lock: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  eye: 'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -41,36 +43,38 @@ export function PowerCard({ kind, title, text, num, dim, style, className = '' }
       </span>
       <span className="pcard-title">{title}</span>
       <span className="pcard-text">{text}</span>
+      <span className="pcard-foot">Christmas Auction</span>
     </div>
   );
 }
 
 /** The striped back of a card. */
-export function CardBack({ children, style }: { children?: ReactNode; style?: CSSProperties }) {
+export function CardBack({ children, style, className = '' }: { children?: ReactNode; style?: CSSProperties; className?: string }) {
   return (
-    <div className="card-back" style={style}>
+    <div className={`card-back ${className}`} style={style}>
       <span className="card-back-seal">{children}</span>
     </div>
   );
 }
 
 export const STEPS = [
-  { key: 'join', label: 'Grab a tag', hint: 'Pick an elf tag and add your name.', icon: 'tag' },
-  { key: 'draw', label: 'Nice or Naughty', hint: 'Draw from 10 Nice and 4 Naughty.', icon: 'cards' },
+  { key: 'join', label: 'Grab a tag', hint: 'Pick an elf tag, add your name.', icon: 'tag' },
+  { key: 'draw', label: 'Nice or Naughty', hint: '10 Nice and 4 Naughty in the deck.', icon: 'cards' },
   { key: 'write', label: 'Write it', hint: 'One power-up, anonymous.', icon: 'pencil' },
-  { key: 'sealed', label: 'Sealed', hint: 'Anonymous until the auction.', icon: 'mail' },
+  { key: 'sealed', label: 'Sealed', hint: 'Secret until the auction.', icon: 'mail' },
 ] as const;
 export type StepKey = (typeof STEPS)[number]['key'];
 
-export function Stepper({ current }: { current: StepKey }) {
+export function Stepper({ current, variant }: { current: StepKey; variant: 'hero' | 'rail' }) {
   const at = STEPS.findIndex((s) => s.key === current);
+  const done = current === 'sealed';
   return (
-    <ol className="stepper" aria-label="Your progress" style={{ ['--p' as string]: current === 'sealed' ? 1 : at / (STEPS.length - 1) }}>
+    <ol className={`stepper v-${variant} vt-steps`} aria-label="Your progress" style={{ ['--p' as string]: done ? 1 : at / (STEPS.length - 1) }}>
       {STEPS.map((s, i) => {
-        const state = i < at || current === 'sealed' ? 'done' : i === at ? 'now' : 'todo';
+        const state = i < at || done ? 'done' : i === at ? 'now' : 'todo';
         return (
           <li key={s.key} className={`step ${state}`} aria-current={state === 'now' ? 'step' : undefined}>
-            <span className="step-dot">{state === 'done' ? <Icon name="check" size={16} stroke={3} /> : <Icon name={s.icon} size={16} stroke={2.2} />}</span>
+            <span className="step-dot">{state === 'done' ? <Icon name="check" size={15} stroke={3} /> : <Icon name={s.icon} size={15} stroke={2.2} />}</span>
             <span className="step-text">
               <span className="step-label">{s.label}</span>
               <span className="step-hint">{s.hint}</span>

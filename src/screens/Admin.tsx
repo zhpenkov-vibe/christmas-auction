@@ -7,6 +7,7 @@ import type { Card } from '../types';
 import { Icon } from '../ui';
 import { PrintSheet } from './PrintSheet';
 
+/** The organiser's desk: progress, submissions switch, and the blind print. */
 export function Admin({ ctx }: { ctx: Ctx }) {
   const { game, act, toast } = ctx;
   const players = playerList(game);
@@ -57,58 +58,65 @@ export function Admin({ ctx }: { ctx: Ctx }) {
   };
 
   const toGo = RULES.ELVES - sealed.length;
+  const pct = Math.round((sealed.length / RULES.ELVES) * 100);
 
   return (
-    <div className="screen">
-      <div className="screen-head">
-        <h2 className="h1">Organiser desk</h2>
+    <div className="desk">
+      <div className="phase-head left">
+        <span className="kicker">Organiser</span>
+        <h2 className="display">The desk</h2>
         <p className="sub">{toGo <= 0 ? 'Every card is in. Time to print!' : `${toGo} card${toGo === 1 ? '' : 's'} still to come.`}</p>
       </div>
 
-      <div className="stats">
-        <div className="stat">
-          <span className="stat-num">
-            {players.length}
-            <small>/{RULES.ELVES}</small>
-          </span>
-          <span className="stat-label">joined</span>
-        </div>
-        <div className="stat">
-          <span className="stat-num">
-            {sealed.length}
-            <small>/{RULES.ELVES}</small>
-          </span>
-          <span className="stat-label">sealed</span>
-        </div>
-        <div className="stat">
-          <span className="stat-num">
-            {nice}
-            <small> · </small>
-            {naughty}
-          </span>
-          <span className="stat-label">nice · naughty</span>
-        </div>
-      </div>
-
-      <div className="print-box">
-        <div className="print-box-head">
-          <span className="print-box-icon">
-            <Icon name="printer" size={24} />
-          </span>
-          <div>
-            <h3 className="h2">Print the cards</h3>
-            <p className="muted">{cardCount === null ? 'Counting…' : `${cardCount} card${cardCount === 1 ? '' : 's'} in the pool, 4 per A4 page.`}</p>
+      <div className="desk-grid">
+        <section className="panel desk-progress">
+          <div className="ring" style={{ ['--pct' as string]: pct }} aria-label={`${sealed.length} of ${RULES.ELVES} sealed`}>
+            <span>
+              <strong>{sealed.length}</strong>/{RULES.ELVES}
+            </span>
           </div>
-        </div>
-        <ul className="tips">
-          <li>The text never shows here. It goes straight to the printer, shuffled and numbered.</li>
-          <li>The print preview does show it, small: look away or let someone else press Print.</li>
-          <li>Turn on “Background graphics”. Cut, fold, seal, and write the card’s number on its envelope.</li>
-        </ul>
-        <button className="btn btn-red" disabled={busy || !cardCount} onClick={print}>
-          <Icon name="printer" size={20} />
-          {busy ? 'Getting the cards…' : `Print ${cardCount ?? ''} card${cardCount === 1 ? '' : 's'}`}
-        </button>
+          <dl className="desk-stats">
+            <div>
+              <dt>Joined</dt>
+              <dd>
+                {players.length}/{RULES.ELVES}
+              </dd>
+            </div>
+            <div>
+              <dt>Nice drawn</dt>
+              <dd>
+                {nice}/{RULES.NICE}
+              </dd>
+            </div>
+            <div>
+              <dt>Naughty drawn</dt>
+              <dd>
+                {naughty}/{RULES.NAUGHTY}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="print-box">
+          <div className="print-box-head">
+            <span className="print-box-icon">
+              <Icon name="printer" size={24} />
+            </span>
+            <div>
+              <h3 className="h2">Print the cards</h3>
+              <p className="muted">{cardCount === null ? 'Counting…' : `${cardCount} card${cardCount === 1 ? '' : 's'} in the pool, 4 per A4 page.`}</p>
+            </div>
+          </div>
+          <ul className="tips">
+            <li>The text never shows here. It goes straight to the printer, shuffled and numbered.</li>
+            <li>The print preview does show it, small: look away or let someone else press Print.</li>
+            <li>Turn on “Background graphics”. Cut, fold, seal, and write the card’s number on its envelope.</li>
+          </ul>
+          <button className="btn btn-red" disabled={busy || !cardCount} onClick={print}>
+            <Icon name="printer" size={20} />
+            {busy ? 'Getting the cards…' : `Print ${cardCount ?? ''} card${cardCount === 1 ? '' : 's'}`}
+          </button>
+        </section>
       </div>
 
       <div className="row-setting">

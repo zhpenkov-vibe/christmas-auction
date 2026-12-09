@@ -3,8 +3,9 @@ import { backend } from './backend';
 import { EVENT_LABEL } from './config';
 import { GameError, isAdmin, newGame, pad, playerByUid } from './game';
 import type { Game } from './types';
-import { Aurora, Bow, Burst, Garland, Reindeer, Snow, Tilt, Title } from './fx';
-import { Icon, PowerCard, Stepper, type StepKey } from './ui';
+import { Scene } from './art';
+import { Burst, Garland, Reindeer, Snow, viewTransition } from './fx';
+import { CardBack, Icon, Stepper, type StepKey } from './ui';
 import { Join } from './screens/Join';
 import { Draw } from './screens/Draw';
 import { Write, type Draft } from './screens/Write';
@@ -20,21 +21,50 @@ export interface Ctx {
   toast: (msg: string, err?: boolean) => void;
 }
 
+export type Phase = 'loading' | 'fatal' | 'closed' | 'join' | 'draw' | 'reveal' | 'write' | 'sealed' | 'admin';
+type View = 'card' | 'admin';
+
+/** Which phase a player is in, from the shared game plus their own local progress. */
+function phaseOf(game: Game | null | undefined, uid: string | null, stage: Draft['stage'], view: View): Phase {
+  if (game === undefined || !uid) return 'loading';
+  const g = game ?? newGame();
+  const me = playerByUid(g, uid);
+  if (!me) return g.phase === 'open' ? 'join' : 'closed';
+  if (!me.kind) return 'draw';
+  if (!me.sealed) return stage === 'reveal' ? 'reveal' : 'write';
+  return isAdmin(g, uid) && view === 'admin' ? 'admin' : 'sealed';
+}
+
+const STEP_OF: Record<Phase, StepKey> = {
+  loading: 'join', fatal: 'join', closed: 'join', join: 'join', draw: 'draw', reveal: 'draw', write: 'write', sealed: 'sealed', admin: 'sealed',
+};
+
 const CATCH_LINES = ['Ho ho ho! You caught the sleigh.', 'Nice catch, elf!', 'The reindeer say hi.', 'Sleigh spotted. Santa owes you one.', 'Whoosh! Good reflexes.'];
 
 export default function App() {
   const [uid, setUid] = useState<string | null>(null);
   const [game, setGame] = useState<Game | null | undefined>(undefined);
   const [fatal, setFatal] = useState<string | null>(null);
-  const [view, setView] = useState<'card' | 'admin'>('admin');
+  const [view, setView] = useState<View>('card');
   const [draft, setDraft] = useState<Draft>({ stage: 'reveal', title: '', text: '' });
   const [toastMsg, setToastMsg] = useState<{ text: string; err: boolean; key: number } | null>(null);
   const [catchAt, setCatchAt] = useState<{ x: number; y: number; key: number } | null>(null);
 
+  // Refs let the live subscription know the current phase without resubscribing.
+  const live = useRef({ uid, game, stage: draft.stage, view });
+  live.current = { uid, game, stage: draft.stage, view };
+
   useEffect(() => {
     backend.ready().then(setUid).catch((e: Error) => setFatal(`Could not sign in: ${e.message}`));
     return backend.subscribeGame(
-      (g) => setGame(g),
+      (g) => {
+        const { uid: u, game: prev, stage, view: v } = live.current;
+        const before = phaseOf(prev, u, stage, v);
+        const after = phaseOf(g, u, stage, v);
+        // Only a change of phase gets the full transition; other live updates just render.
+        if (before !== 'loading' && before !== after) viewTransition(() => setGame(g));
+        else setGame(g);
+      },
       (e) => setFatal(`Could not load the game: ${e.message}`),
     );
   }, []);
@@ -62,15 +92,15 @@ export default function App() {
   const g = game ?? newGame();
   const me = playerByUid(g, uid);
   const admin = isAdmin(g, uid);
+  const phase: Phase = fatal ? 'fatal' : phaseOf(game, uid, draft.stage, view);
   const ctx: Ctx | null = uid ? { game: g, uid, admin, act, toast } : null;
-  const loading = !fatal && (!ctx || game === undefined);
+  const go = (v: View) => viewTransition(() => setView(v));
+  const setDraftVT = (d: Draft) => (d.stage !== draft.stage ? viewTransition(() => setDraft(d)) : setDraft(d));
 
-  const step: StepKey = !me ? 'join' : !me.kind ? 'draw' : !me.sealed ? (draft.stage === 'reveal' ? 'draw' : 'write') : 'sealed';
-
-  let screen: React.ReactNode;
-  if (fatal) {
+  let screen: React.ReactNode = null;
+  if (phase === 'fatal') {
     screen = (
-      <div className="screen center">
+      <div className="phase-center">
         <h2 className="h1">Oh no, the sleigh is stuck</h2>
         <p className="sub">{fatal}</p>
         <button className="btn btn-gold" onClick={() => window.location.reload()}>
@@ -78,32 +108,37 @@ export default function App() {
         </button>
       </div>
     );
-  } else if (loading || !ctx) {
+  } else if (phase === 'loading' || !ctx) {
     screen = (
-      <div className="screen center" style={{ minHeight: 360, justifyContent: 'center' }}>
-        <div className="card-back loading-card" aria-hidden="true">
-          <span className="card-back-seal" />
-        </div>
+      <div className="phase-center">
+        <CardBack className="loading-card" />
         <p className="sub">Warming up the sleigh…</p>
       </div>
     );
-  } else if (!me) {
-    screen = g.phase === 'open' ? <Join ctx={ctx} /> : <Closed />;
-  } else if (!me.kind) {
+  } else if (phase === 'closed') {
+    screen = (
+      <div className="phase-center">
+        <h2 className="h1">Sign-up is closed</h2>
+        <p className="sub">All the power-ups are in. Ask the organiser if you think you should be in.</p>
+      </div>
+    );
+  } else if (phase === 'join') {
+    screen = <Join ctx={ctx} />;
+  } else if (phase === 'draw' && me) {
     screen = <Draw ctx={ctx} me={me} />;
-  } else if (!me.sealed) {
-    screen = <Write ctx={ctx} me={me} draft={draft} setDraft={setDraft} />;
-  } else if (admin && view === 'admin') {
+  } else if ((phase === 'reveal' || phase === 'write') && me) {
+    screen = <Write ctx={ctx} me={me} draft={draft} setDraft={setDraftVT} />;
+  } else if (phase === 'admin') {
     screen = <Admin ctx={ctx} />;
-  } else {
-    screen = <Done ctx={ctx} me={me} />;
+  } else if (phase === 'sealed' && me) {
+    screen = <Done ctx={ctx} me={me} onDesk={admin ? () => go('admin') : undefined} />;
   }
 
-  const showPreview = step === 'write' && me?.kind;
+  const withRail = !!me && phase !== 'join' && phase !== 'loading' && phase !== 'fatal';
 
   return (
-    <div className="page">
-      <Aurora />
+    <div className={`app phase-${phase}${withRail ? ' has-rail' : ''}`}>
+      <Scene />
       <Snow />
       <Garland />
       <Reindeer
@@ -115,57 +150,38 @@ export default function App() {
       />
       {catchAt && <Burst key={catchAt.key} count={36} at={catchAt} />}
 
-      <div className="shell">
-        <header className="hero">
-          <div className="hero-top">
-            <span className="eyebrow">Secret Santa · {EVENT_LABEL}</span>
-            {me && (
-              <span className="chip" title={`Elf ${pad(me.elf)}`}>
-                <span className="chip-hole" aria-hidden="true" />
-                <span className="chip-num">{pad(me.elf)}</span>
-                <span className="chip-name">{me.name}</span>
-                {admin && (
-                  <span className="chip-crown" aria-label="Organiser">
-                    <Icon name="crown" size={14} stroke={2.4} />
-                  </span>
-                )}
-              </span>
-            )}
+      {withRail && me && (
+        <aside className="rail">
+          <div className="rail-brand">
+            <span className="rail-word">
+              Christmas <em>Auction</em>
+            </span>
+            <span className="rail-date">{EVENT_LABEL}</span>
           </div>
-          <Title />
-          <p className="lede">Write one secret power-up for our gift auction. Every power-up is anonymous.</p>
-          <div className={`hero-row${showPreview ? ' with-preview' : ''}`}>
-            <Stepper current={step} />
-            {showPreview && (
-              <div className="hero-extra hero-preview">
-                <span className="hero-preview-label">Live preview</span>
-                <Tilt max={16}>
-                  <PowerCard kind={me!.kind!} num="??" title={draft.title || 'Your card name'} text={draft.text || 'What happens when someone uses it.'} dim={!draft.title && !draft.text} />
-                </Tilt>
-              </div>
-            )}
-          </div>
-        </header>
-
-        <main className="stage">
-          {me?.sealed && admin && (
-            <div className="seg" role="tablist" aria-label="View">
-              <button role="tab" aria-selected={view === 'card'} onClick={() => setView('card')}>
+          <span className="chip vt-chip" title={`Elf ${pad(me.elf)}`}>
+            <span className="chip-hole" aria-hidden="true" />
+            <span className="chip-num">{pad(me.elf)}</span>
+            <span className="chip-name">{me.name}</span>
+          </span>
+          <Stepper current={STEP_OF[phase]} variant="rail" />
+          {admin && me.sealed && (
+            <nav className="rail-nav" aria-label="Views">
+              <button aria-current={view === 'card' ? 'page' : undefined} onClick={() => go('card')}>
                 <Icon name="mail" size={18} />
-                My card
+                <span>My card</span>
               </button>
-              <button role="tab" aria-selected={view === 'admin'} onClick={() => setView('admin')}>
+              <button aria-current={view === 'admin' ? 'page' : undefined} onClick={() => go('admin')}>
                 <Icon name="crown" size={18} />
-                Organiser
+                <span>Organiser</span>
               </button>
-            </div>
+            </nav>
           )}
-          <div className="stage-card" key={`${step}-${view}-${loading}`}>
-            <Bow />
-            {screen}
-          </div>
-        </main>
-      </div>
+        </aside>
+      )}
+
+      <main className="stage" key={phase}>
+        {screen}
+      </main>
 
       {backend.mode === 'demo' && (
         <div className="demo-pill">
@@ -181,15 +197,6 @@ export default function App() {
           {toastMsg.text}
         </div>
       )}
-    </div>
-  );
-}
-
-function Closed() {
-  return (
-    <div className="screen center">
-      <h2 className="h1">Sign-up is closed</h2>
-      <p className="sub">All the power-ups are in. Ask the organiser if you think you should be in.</p>
     </div>
   );
 }

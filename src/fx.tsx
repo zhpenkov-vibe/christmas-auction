@@ -1,6 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { SleighArt } from './art';
 
-/* Deterministic pseudo-random so layouts don't jump between renders. */
+export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Run a state change as a view transition, so elements that share a
+ * view-transition-name (the card, the step rail) glide between phases.
+ * Falls back to a plain update where the API is missing.
+ */
+export function viewTransition(update: () => void) {
+  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (!d.startViewTransition || reducedMotion()) {
+    update();
+    return;
+  }
+  d.startViewTransition(() => {
+    flushSync(update);
+    window.scrollTo({ top: 0 });
+  });
+}
+
 function rng(seed: number) {
   let s = seed >>> 0;
   return () => {
@@ -14,7 +34,7 @@ function rng(seed: number) {
 
 const BULB_COLORS = ['#ff4d5e', '#f4b740', '#5fd38d', '#fff6e5', '#ff8a5b'];
 
-/** A string of twinkling lights across the top. One bulb in each dip of the wire; click one to switch it off and on. */
+/** A string of lights across the top. One bulb in each dip of the wire; click one to switch it off and on. */
 export function Garland() {
   const bulbs = 18;
   const [off, setOff] = useState<Set<number>>(() => new Set());
@@ -48,85 +68,51 @@ export function Garland() {
   );
 }
 
-/** Soft snowfall behind the content. */
+/** Soft snowfall in two depths: small and slow far away; bigger, blurred and quicker up close. */
 export function Snow() {
   const flakes = useMemo(() => {
     const r = rng(1224);
-    return Array.from({ length: 42 }, (_, i) => ({
-      left: r() * 100,
-      size: 3 + r() * 6,
-      dur: 9 + r() * 12,
-      delay: -r() * 20,
-      drift: (r() - 0.5) * 120,
-      star: i % 7 === 0,
-      opacity: 0.35 + r() * 0.5,
-    }));
+    return Array.from({ length: 46 }, (_, i) => {
+      const near = i % 5 === 0;
+      return {
+        left: r() * 100,
+        size: near ? 7 + r() * 5 : 2 + r() * 3.5,
+        dur: near ? 7 + r() * 5 : 12 + r() * 14,
+        delay: -r() * 24,
+        drift: (r() - 0.5) * (near ? 180 : 90),
+        opacity: near ? 0.5 + r() * 0.3 : 0.4 + r() * 0.45,
+        near,
+      };
+    });
   }, []);
   return (
     <div className="snow" aria-hidden="true">
-      {flakes.map((f, i) =>
-        f.star ? (
-          <svg
-            key={i}
-            className="flake star"
-            viewBox="0 0 24 24"
-            style={{ left: `${f.left}%`, width: f.size * 2.4, height: f.size * 2.4, animationDuration: `${f.dur * 1.3}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px`, opacity: f.opacity }}
-          >
-            <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5" />
-          </svg>
-        ) : (
-          <span
-            key={i}
-            className="flake"
-            style={{ left: `${f.left}%`, width: f.size, height: f.size, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px`, opacity: f.opacity }}
-          />
-        ),
-      )}
+      {flakes.map((f, i) => (
+        <span
+          key={i}
+          className={`flake${f.near ? ' near' : ''}`}
+          style={{ left: `${f.left}%`, width: f.size, height: f.size, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px`, opacity: f.opacity }}
+        />
+      ))}
     </div>
   );
 }
 
-/** Our own little reindeer sleigh. It flies across the sky now and then; catch it for a surprise. */
-function SleighArt() {
-  const deer = (x: number) => (
-    <g transform={`translate(${x} 0)`}>
-      <ellipse cx="30" cy="30" rx="15" ry="7.5" />
-      <path d="M17 27 L11 18" />
-      <ellipse cx="9" cy="16.5" rx="5" ry="3.4" />
-      <path d="M9 13 L6.5 5.5 M7.4 9 L3.5 6.5 M10.5 12.6 L13 5 M12.2 8.6 L16 6.4" fill="none" />
-      <path d="M20 35 L13 43 M24 36 L21 45 M38 35 L44 42 M42 33 L48 39" fill="none" />
-      <path d="M45 27 L49 24" fill="none" />
-    </g>
-  );
-  return (
-    <svg viewBox="0 0 186 56" width="186" height="56">
-      <g fill="#f4b740" stroke="#f4b740" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        {deer(0)}
-        {deer(50)}
-        <path d="M45 30 Q 78 36 116 33" fill="none" strokeWidth="1.4" />
-        <path d="M114 22 h38 q12 0 14 -14 q4 0 4 4 q-2 22 -20 24 h-36 z" />
-        <path d="M108 46 h58 q10 0 10 -10" fill="none" />
-        <path d="M122 36 v10 M156 36 v10" fill="none" />
-        <circle cx="128" cy="15" r="8" fill="#d7263d" stroke="#d7263d" />
-      </g>
-    </svg>
-  );
-}
-
+/** The sleigh flies across the sky now and then; catch it for a surprise. */
 export function Reindeer({ onCatch }: { onCatch: (at: { x: number; y: number }) => void }) {
   const [flight, setFlight] = useState<{ id: number; top: number; dur: number } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion()) return;
     let n = 0;
     const schedule = (ms: number) => {
       timer.current = window.setTimeout(() => {
         n += 1;
-        setFlight({ id: n, top: 64 + Math.random() * 120, dur: 9 + Math.random() * 5 });
-        schedule(28000 + Math.random() * 32000);
+        setFlight({ id: n, top: 70 + Math.random() * 110, dur: 10 + Math.random() * 4 });
+        schedule(26000 + Math.random() * 30000);
       }, ms);
     };
-    schedule(5000);
+    schedule(4500);
     return () => window.clearTimeout(timer.current);
   }, []);
   if (!flight) return null;
@@ -137,7 +123,7 @@ export function Reindeer({ onCatch }: { onCatch: (at: { x: number; y: number }) 
       className="sleigh"
       aria-label="A reindeer sleigh flies by. Catch it!"
       style={{ top: flight.top, animationDuration: `${flight.dur}s` }}
-      onAnimationEnd={() => setFlight(null)}
+      onAnimationEnd={(e) => e.target === e.currentTarget && setFlight(null)}
       onClick={(e) => {
         onCatch({ x: e.clientX, y: e.clientY });
         setFlight(null);
@@ -145,6 +131,11 @@ export function Reindeer({ onCatch }: { onCatch: (at: { x: number; y: number }) 
     >
       <span className="sleigh-bob">
         <SleighArt />
+      </span>
+      <span className="sleigh-trail" aria-hidden="true">
+        {Array.from({ length: 7 }, (_, i) => (
+          <i key={i} style={{ animationDelay: `${i * 0.12}s`, left: 300 + i * 22, top: 70 + ((i * 7) % 14) }} />
+        ))}
       </span>
     </button>
   );
@@ -185,10 +176,8 @@ export function Burst({ count = 48, at }: { count?: number; at?: { x: number; y:
   );
 }
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /** Tilts its content toward the pointer with a soft glare, on devices with a real mouse. */
-export function Tilt({ children, max = 12, radius = 22, className = '' }: { children: React.ReactNode; max?: number; radius?: number; className?: string }) {
+export function Tilt({ children, max = 12, radius = 22, className = '' }: { children: ReactNode; max?: number; radius?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -245,24 +234,13 @@ export function Title() {
     </span>
   );
   return (
-    <h1 className="title" aria-label="Christmas Auction">
+    <h1 className="title vt-title" aria-label="Christmas Auction">
       {word('Christmas', false)} {word('Auction', true)}
     </h1>
   );
 }
 
-/** Slow, soft northern-lights glow behind everything. */
-export function Aurora() {
-  return (
-    <div className="aurora" aria-hidden="true">
-      <i />
-      <i />
-      <i />
-    </div>
-  );
-}
-
-/** A gift bow that sits on top of the main panel. */
+/** A gift bow that sits on top of a panel. */
 export function Bow() {
   return (
     <svg className="bow" viewBox="0 0 96 52" width="96" height="52" aria-hidden="true">
