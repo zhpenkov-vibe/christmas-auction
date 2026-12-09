@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState, type PointerEvent } from 'react';
 import type { Ctx } from '../App';
 import { EVENT_LABEL, GAME_ID } from '../config';
 import { pad } from '../game';
-import { Burst } from '../fx';
+import { Burst, reducedMotion } from '../fx';
 import type { Player } from '../types';
 import { Icon } from '../ui';
 
@@ -21,11 +21,33 @@ function firstTime(uid: string) {
 /** Phase 5: the card has become a sealed envelope. */
 export function Done({ ctx, me, onDesk }: { ctx: Ctx; me: Player; onDesk?: () => void }) {
   const [celebrate] = useState(() => firstTime(ctx.uid));
+  const env = useRef<HTMLDivElement>(null);
+
+  // The envelope tilts toward the cursor, like a real card held up to the light.
+  const follow = (e: PointerEvent<HTMLDivElement>) => {
+    const el = env.current;
+    if (!el || e.pointerType !== 'mouse' || reducedMotion()) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--rx', `${(0.5 - y) * 14}deg`);
+    el.style.setProperty('--ry', `${(x - 0.5) * 18}deg`);
+    el.style.setProperty('--mx', `${x * 100}%`);
+    el.style.setProperty('--my', `${y * 100}%`);
+    el.classList.add('lit');
+  };
+  const leave = () => env.current?.classList.remove('lit');
 
   return (
     <div className="phase-center sealed">
       {celebrate && <Burst />}
-      <div className={`env vt-card${celebrate ? ' animate' : ''}`} aria-hidden="true">
+      <div
+        ref={env}
+        className={`env vt-card${celebrate ? ' animate' : ''}`}
+        aria-hidden="true"
+        onPointerMove={follow}
+        onPointerLeave={leave}
+      >
         <div className="env-body">
           <div className="env-flap" />
           <div className="env-seal">
@@ -33,6 +55,7 @@ export function Done({ ctx, me, onDesk }: { ctx: Ctx; me: Player; onDesk?: () =>
           </div>
           <span className="env-no">Elf {pad(me.elf)}</span>
         </div>
+        <span className="env-shine" />
       </div>
 
       <div className="phase-head">

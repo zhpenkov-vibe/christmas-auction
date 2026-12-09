@@ -192,8 +192,8 @@ export function Burst({ count = 48, at }: { count?: number; at?: { x: number; y:
   );
 }
 
-const TINTS_CREAM = ['#ffd6dc', '#fff0bd', '#d4f5e2', '#d9ecff', '#ffe1c7'];
-const TINTS_GOLD = ['#ffd98a', '#ffb54a', '#ffe7a8', '#f9c96a'];
+const TINTS_CREAM = ['#ffa8b6', '#ffe27a', '#9ff0c2', '#a9d8ff', '#ffbf8f', '#ff9ec7'];
+const TINTS_GOLD = ['#ffc23d', '#ff9a2e', '#ffe066', '#ff7f50'];
 
 /** The headline, letter by letter: they drop in when the page opens, then glow softly in shifting tints. */
 export function Title() {

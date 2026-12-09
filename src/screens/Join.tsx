@@ -81,7 +81,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
               className="input hand"
               value={name}
               maxLength={14}
-              placeholder="e.g. Стефи"
+              placeholder="e.g. Stamat"
               autoComplete="given-name"
               enterKeyHint="go"
               onChange={(e) => setName(e.target.value)}
