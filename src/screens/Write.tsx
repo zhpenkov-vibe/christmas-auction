@@ -218,11 +218,11 @@ export function Write({ ctx, me, draft, setDraft }: { ctx: Ctx; me: Player; draf
           onClose={closeConfirm}
           actions={
             <>
-              <button className="btn btn-ghost" onClick={closeConfirm}>
-                Wait
-              </button>
               <button className="btn btn-gold" data-autofocus onClick={submit} disabled={busy}>
-                OK
+                Okay
+              </button>
+              <button className="btn btn-ghost" onClick={closeConfirm}>
+                Not okay
               </button>
             </>
           }
