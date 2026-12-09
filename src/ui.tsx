@@ -109,7 +109,7 @@ export function Stepper({ current, variant }: { current: StepKey; variant: 'hero
 }
 
 /** A small clay dialog. Escape or the backdrop cancels; focus starts on the main action. */
-export function Modal({ title, children, onClose, actions, labelId = 'modal-title' }: { title: string; children?: ReactNode; onClose: () => void; actions: ReactNode; labelId?: string }) {
+export function Modal({ title, children, onClose, actions, labelId = 'modal-title', variant, deco }: { title: string; children?: ReactNode; onClose: () => void; actions: ReactNode; labelId?: string; variant?: 'frost' | 'ginger' | 'present'; deco?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -132,7 +132,8 @@ export function Modal({ title, children, onClose, actions, labelId = 'modal-titl
   }, [onClose]);
   return (
     <div className="modal-scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby={labelId} ref={box}>
+      <div className={`modal${variant ? ` modal-${variant}` : ''}`} role="dialog" aria-modal="true" aria-labelledby={labelId} ref={box}>
+        {deco}
         <h2 id={labelId} className="h1">{title}</h2>
         {children}
         <div className="modal-actions">{actions}</div>

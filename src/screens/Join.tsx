@@ -64,7 +64,6 @@ export function Join({ ctx }: { ctx: Ctx }) {
                     if (!isSel && !name.trim()) window.setTimeout(() => nameRef.current?.focus(), 120);
                   }}
                 >
-                  <span className="tag-hole" aria-hidden="true" />
                   <span className="tag-num">{pad(elf)}</span>
                   <span className="tag-name">{p ? p.name : isSel ? name.trim() || 'you!' : 'free'}</span>
                 </button>
