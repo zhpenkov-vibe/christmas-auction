@@ -23,7 +23,7 @@ export function Done({ ctx, me, onDesk }: { ctx: Ctx; me: Player; onDesk?: () =>
   const [celebrate] = useState(() => firstTime(ctx.uid));
   const env = useRef<HTMLDivElement>(null);
 
-  // The envelope tilts toward the cursor, like a real card held up to the light.
+  // The envelope tilts toward the cursor, like a real card in your hand.
   const follow = (e: PointerEvent<HTMLDivElement>) => {
     const el = env.current;
     if (!el || e.pointerType !== 'mouse' || reducedMotion()) return;
@@ -32,8 +32,6 @@ export function Done({ ctx, me, onDesk }: { ctx: Ctx; me: Player; onDesk?: () =>
     const y = (e.clientY - r.top) / r.height;
     el.style.setProperty('--rx', `${(0.5 - y) * 14}deg`);
     el.style.setProperty('--ry', `${(x - 0.5) * 18}deg`);
-    el.style.setProperty('--mx', `${x * 100}%`);
-    el.style.setProperty('--my', `${y * 100}%`);
     el.classList.add('lit');
   };
   const leave = () => env.current?.classList.remove('lit');
@@ -55,7 +53,6 @@ export function Done({ ctx, me, onDesk }: { ctx: Ctx; me: Player; onDesk?: () =>
           </div>
           <span className="env-no">Elf {pad(me.elf)}</span>
         </div>
-        <span className="env-shine" />
       </div>
 
       <div className="phase-head">

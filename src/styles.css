@@ -553,16 +553,10 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
 }
 
 /* ---------- Envelope: tilts toward the cursor and catches the light ---------- */
-.env { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 30%; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .8s var(--ease), box-shadow .6s ease; }
-.env.lit { transition: transform .12s linear, box-shadow .6s ease; box-shadow: inset 6px 8px 14px rgba(255,255,255,.35), inset -8px -10px 16px rgba(0,0,0,.2), calc(var(--ry) * -1.4) 34px 60px -18px rgba(0,0,0,.72), 0 0 70px 6px rgba(247,189,69,.22); }
+.env { --rx: 0deg; --ry: 0deg; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .8s var(--ease), box-shadow .6s ease; }
+.env.lit { transition: transform .12s linear, box-shadow .6s ease; box-shadow: inset 6px 8px 14px rgba(255,255,255,.35), inset -8px -10px 16px rgba(0,0,0,.2), calc(var(--ry) * -1.4) 34px 60px -18px rgba(0,0,0,.72); }
 .env-flap { z-index: 1; }
 .env-seal { z-index: 2; }
-.env-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 0; transition: opacity .6s ease; mix-blend-mode: soft-light;
-  background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.95), rgba(255,236,190,.35) 28%, rgba(255,255,255,0) 58%); }
-.env.lit .env-shine { opacity: 1; }
-.env-seal::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .6s ease;
-  background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.7), rgba(255,255,255,0) 45%); }
-.env.lit .env-seal::after { opacity: 1; }
 
 /* ---------- Lights-out easter egg ---------- */
 .lights-out { position: fixed; inset: 0; z-index: 7; pointer-events: none; background: radial-gradient(ellipse at 50% 30%, rgba(0,6,4,.35), rgba(0,6,4,.62)); opacity: 0; transition: opacity 1.4s ease; display: flex; align-items: flex-start; justify-content: center; }
@@ -577,6 +571,9 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
 ::view-transition-new(sleigh) { animation: none; }
 
 @keyframes pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-33.3333%, 0, 0); } }
+/* Only "Christmas" changes colour; "Auction" stays gold. */
+.title .word.em .ltr { animation: none; }
+.app:not(.settled) .title .word.em .ltr { animation: letterIn .9s var(--ease-pop) backwards; animation-delay: calc(var(--i) * 45ms + 150ms); }
 @keyframes tint {
   0%, 22%, 100% { color: var(--base); text-shadow: 0 6px 0 rgba(0,0,0,.22); }
   42%, 62% { color: var(--tint); text-shadow: 0 6px 0 rgba(0,0,0,.22), 0 0 14px color-mix(in srgb, var(--tint) 75%, transparent), 0 0 34px color-mix(in srgb, var(--tint) 45%, transparent); }
