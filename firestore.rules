@@ -1,8 +1,8 @@
 rules_version = '2';
 
-// Christmas Auction
-// games/{gameId}            public game state: players, lots, bids, feed. Every signed-in elf can read and write it.
-// games/{gameId}/cards/{id} power-up cards. Only the winner (and the admin, who deals the lots) can read one.
+// Christmas Auction · power-up cards
+// games/{gameId}            who joined, which elf tag, Nice/Naughty drawn, sealed or not. Every signed-in elf reads and writes it.
+// games/{gameId}/cards/{id} the cards themselves. Anyone signed in can add one; only the organiser (Elf 01) can read them, to print.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -19,24 +19,13 @@ service cloud.firestore {
 
       match /cards/{cardId} {
         allow create: if signedIn()
-          && request.resource.data.keys().hasOnly(['kind', 'title', 'text', 'ownerUid', 'ownerElf', 'lotN', 'used', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['kind', 'title', 'text', 'createdAt'])
           && request.resource.data.kind in ['nice', 'naughty']
-          && request.resource.data.title is string && request.resource.data.title.size() <= 24
-          && request.resource.data.text is string && request.resource.data.text.size() <= 90
-          && request.resource.data.ownerUid == null
-          && request.resource.data.used == false;
+          && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 24
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 120;
 
-        allow read: if signedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin(gameId));
-
-        // The admin deals cards to winners; a winner may only mark their card as used.
-        allow update: if signedIn() && (
-          isAdmin(gameId)
-          || (resource.data.ownerUid == request.auth.uid
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
-              && request.resource.data.used == true)
-        );
-
-        allow delete: if signedIn() && isAdmin(gameId);
+        allow read, delete: if signedIn() && isAdmin(gameId);
+        allow update: if false;
       }
     }
   }

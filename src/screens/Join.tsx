@@ -24,11 +24,15 @@ export function Join({ ctx }: { ctx: Ctx }) {
   return (
     <div className="scroll">
       <div>
-        <p className="eyebrow">Secret Santa · Christmas party</p>
+        <p className="eyebrow">Secret Santa · power-up cards</p>
         <h1 className="title">
           Christmas <em>Auction</em>
         </h1>
       </div>
+      <p className="sub">
+        Grab an elf tag, find out if you’re writing a <strong style={{ color: '#8fd9b0' }}>Nice</strong> or a{' '}
+        <strong style={{ color: 'var(--ember)' }}>Naughty</strong> power-up, and write it. Nobody sees it until it’s printed, sealed and won at the auction.
+      </p>
 
       <div className="panel">
         <div className="row">
@@ -44,7 +48,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
           <div style={{ width: `${Math.round((joined / RULES.ELVES) * 100)}%` }} />
         </div>
         <span className="small">
-          {RULES.ELVES - joined} tags still free · Elf {pad(RULES.ADMIN_ELF)} runs the game
+          {RULES.ELVES - joined} tags still free · Elf {pad(RULES.ADMIN_ELF)} is the organiser
         </span>
       </div>
 
@@ -65,7 +69,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
                 onClick={() => setSel(isSel ? null : elf)}
               >
                 <span className="num">{pad(elf)}</span>
-                <span className="nm">{p ? p.name : isSel ? name || 'you' : elf === RULES.ADMIN_ELF ? 'admin' : 'free'}</span>
+                <span className="nm">{p ? p.name : isSel ? name || 'you' : elf === RULES.ADMIN_ELF ? 'organiser' : 'free'}</span>
               </button>
             );
           })}

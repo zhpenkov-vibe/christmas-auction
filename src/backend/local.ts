@@ -4,8 +4,8 @@ import type { Backend } from './types';
 
 /**
  * Demo backend: everything lives in this browser's localStorage and syncs across tabs
- * with BroadcastChannel. Each tab is its own player (id kept in sessionStorage),
- * so you can play all 14 elves from one laptop.
+ * with BroadcastChannel. Each tab is its own elf (id kept in sessionStorage),
+ * so you can try the whole flow with 14 tabs from one laptop.
  */
 export function createLocalBackend(gameId: string): Backend {
   const gameKey = `xa:${gameId}:game`;
@@ -13,8 +13,7 @@ export function createLocalBackend(gameId: string): Backend {
   const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(`xa:${gameId}`) : null;
   const listeners = new Set<() => void>();
 
-  const params = new URLSearchParams(window.location.search);
-  const forced = params.get('player');
+  const forced = new URLSearchParams(window.location.search).get('player');
   let uid = forced ? `demo-${forced}` : sessionStorage.getItem('xa-demo-uid');
   if (!uid) {
     uid = `demo-${Math.random().toString(36).slice(2, 10)}`;
@@ -39,40 +38,27 @@ export function createLocalBackend(gameId: string): Backend {
     if (e.key === gameKey || e.key === cardsKey) onRemote();
   });
 
-  const subscribe = (fn: () => void) => {
-    listeners.add(fn);
-    fn();
-    return () => listeners.delete(fn);
-  };
-
   return {
     mode: 'demo',
     ready: async () => uid!,
     subscribeGame(cb) {
-      return subscribe(() => cb(readGame()));
+      const fn = () => cb(readGame());
+      listeners.add(fn);
+      fn();
+      return () => listeners.delete(fn);
     },
     async transactGame(fn) {
-      const current = readGame() ?? newGame();
-      const { game, result } = fn(current);
-      localStorage.setItem(gameKey, JSON.stringify(game));
+      localStorage.setItem(gameKey, JSON.stringify(fn(readGame() ?? newGame())));
       notify();
-      return result;
     },
     async createCard(card: NewCard) {
-      const id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      const id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
       localStorage.setItem(cardsKey, JSON.stringify([...readCards(), { ...card, id }]));
       notify();
       return id;
     },
-    subscribeOwnedCards(owner, cb) {
-      return subscribe(() => cb(readCards().filter((c) => c.ownerUid === owner)));
-    },
     async listCards() {
       return readCards();
-    },
-    async updateCard(id, patch) {
-      localStorage.setItem(cardsKey, JSON.stringify(readCards().map((c) => (c.id === id ? { ...c, ...patch } : c))));
-      notify();
     },
     async resetAll() {
       localStorage.removeItem(gameKey);

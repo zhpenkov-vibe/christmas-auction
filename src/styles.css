@@ -287,3 +287,38 @@ textarea.input { padding: 12px 14px; line-height: 1.4; resize: none; min-height:
 @keyframes toast { 0% { transform: translateY(-20px); opacity: 0; } 12%, 88% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
 @keyframes fall { 0% { transform: translateY(-40px) rotate(0); } 100% { transform: translateY(110vh) rotate(540deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.idea { min-height: 40px; padding: 0 14px; border-radius: 999px; background: rgba(255,246,229,.06); border: 2px solid rgba(255,246,229,.3); font-size: 14px; font-weight: 500; }
+
+/* ---------- Printed cards: 4 × A6 per A4 page ---------- */
+.print-root { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background: #fff !important; height: auto !important; }
+  #root { display: none !important; }
+  .print-root { display: block; }
+}
+.print-page {
+  width: 210mm; height: 297mm; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  break-after: page; page-break-after: always; overflow: hidden;
+}
+.print-page:last-child { break-after: auto; page-break-after: auto; }
+.print-cell { padding: 7mm; outline: 0.25mm dashed #b5b5b5; outline-offset: -0.125mm; }
+.pc {
+  height: 100%; border-radius: 5mm; padding: 2.4mm;
+  background: repeating-linear-gradient(-45deg, #d7263d 0 3mm, #ffffff 3mm 6mm, #157a4a 6mm 9mm, #ffffff 9mm 12mm);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.pc.naughty { background: repeating-linear-gradient(-45deg, #24242b 0 3mm, #ffffff 3mm 6mm, #ff8a5b 6mm 9mm, #ffffff 9mm 12mm); }
+.pc-in {
+  height: 100%; border-radius: 3.4mm; background: #fff; color: #2a1e14; font-family: var(--body);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3.5mm; padding: 5mm 6mm 4.5mm;
+}
+.pc-top { align-self: stretch; display: flex; justify-content: space-between; font-family: var(--display); font-weight: 700; font-size: 7.5pt; letter-spacing: .06em; text-transform: uppercase; color: #6b5a48; }
+.pc-kind { padding: 1mm 3.5mm; border-radius: 99mm; font-family: var(--display); font-weight: 900; font-size: 9pt; letter-spacing: .1em; color: #fff; background: #157a4a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pc-kind.naughty { background: #24242b; color: #ff8a5b; }
+.pc-icon { width: 22mm; height: 22mm; border-radius: 99mm; display: flex; align-items: center; justify-content: center; background: #e3f2e8; color: #157a4a; flex: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pc-icon.naughty { background: #fde3d8; color: #c2410c; }
+.pc-title { margin: 0; font-family: var(--display); font-weight: 900; font-size: 17pt; line-height: 1.1; overflow-wrap: anywhere; }
+.pc-text { margin: 0; flex: 1 1 auto; display: flex; align-items: center; font-size: 12.5pt; line-height: 1.4; overflow-wrap: anywhere; }
+.pc-foot { align-self: stretch; padding-top: 2.5mm; border-top: 0.4mm dashed rgba(42,30,20,.3); font-family: var(--hand); font-weight: 700; font-size: 13pt; color: #6b5a48; }

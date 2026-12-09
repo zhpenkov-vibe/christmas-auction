@@ -1,28 +1,14 @@
 import { initializeApp, type FirebaseOptions } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInAnonymously } from 'firebase/auth';
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  initializeFirestore,
-  onSnapshot,
-  query,
-  runTransaction,
-  setDoc,
-  updateDoc,
-  where,
-} from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDocs, initializeFirestore, onSnapshot, runTransaction, setDoc } from 'firebase/firestore';
 import { newGame } from '../game';
-import type { Card, Game, NewCard } from '../types';
+import type { Game, NewCard } from '../types';
 import type { Backend } from './types';
 
 /**
- * Live backend: one Firestore document per game (games/{gameId}) holds the public state,
- * and each power-up card is its own document (games/{gameId}/cards/{id}) that only its
- * winner (and the admin, who deals the lots) can read. Players sign in anonymously, so the
- * same phone stays the same elf.
+ * Live backend. games/{gameId} holds who joined and who drew what; each card is its own
+ * document in games/{gameId}/cards that nobody but the admin can read (firestore.rules).
+ * Elves sign in anonymously, so the same phone stays the same elf.
  */
 export function createFirebaseBackend(config: FirebaseOptions, gameId: string): Backend {
   const app = initializeApp(config);
@@ -52,29 +38,17 @@ export function createFirebaseBackend(config: FirebaseOptions, gameId: string): 
       );
     },
     async transactGame(fn) {
-      return runTransaction(db, async (tx) => {
+      await runTransaction(db, async (tx) => {
         const snap = await tx.get(gameRef);
-        const current = snap.exists() ? (snap.data() as Game) : newGame();
-        const { game, result } = fn(current);
-        tx.set(gameRef, game);
-        return result;
+        tx.set(gameRef, fn(snap.exists() ? (snap.data() as Game) : newGame()));
       });
     },
     async createCard(card: NewCard) {
-      const ref = await addDoc(cardsCol, card);
-      return ref.id;
-    },
-    subscribeOwnedCards(owner, cb) {
-      return onSnapshot(query(cardsCol, where('ownerUid', '==', owner)), (snap) =>
-        cb(snap.docs.map((d) => ({ ...(d.data() as NewCard), id: d.id }))),
-      );
+      return (await addDoc(cardsCol, card)).id;
     },
     async listCards() {
       const snap = await getDocs(cardsCol);
-      return snap.docs.map((d) => ({ ...(d.data() as NewCard), id: d.id }) as Card);
-    },
-    async updateCard(id, patch) {
-      await updateDoc(doc(cardsCol, id), patch);
+      return snap.docs.map((d) => ({ ...(d.data() as NewCard), id: d.id }));
     },
     async resetAll() {
       const snap = await getDocs(cardsCol);

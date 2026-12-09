@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Ctx } from '../App';
 import { backend } from '../backend';
+import { GAME_ID, RULES } from '../config';
 import { seal } from '../game';
 import type { Player } from '../types';
 import { Icon, KindIcon, PowerCard } from '../ui';
@@ -8,15 +9,18 @@ import { Icon, KindIcon, PowerCard } from '../ui';
 const IDEAS = {
   nice: [
     ['Grinch Grab', 'Steal any gift that has already been opened.'],
-    ['Snowball Freeze', 'Freeze one elf. They can’t bid on the next lot.'],
+    ['Snowball Freeze', 'Freeze one elf. They can’t bid on the next gift.'],
     ['Snow Globe Shake', 'Pick two elves. They swap gifts.'],
   ],
   naughty: [
-    ['Lump of Coal', 'Lose 5 coins. They go to the charity pot.'],
+    ['Lump of Coal', 'Sit out the next auction round.'],
     ['Carol Call', 'Sing a Christmas song before you open your gift.'],
-    ['Peek-a-boo', 'Open your gift last, after everyone else.'],
+    ['Taxman Elf', 'Give 5 coins to the charity pot.'],
   ],
 } as const;
+
+/** The author keeps a copy of their own card on their phone only, so they can look back at it. */
+export const myCardKey = (uid: string) => `xa:${GAME_ID}:mycard:${uid}`;
 
 export function Write({ ctx, me }: { ctx: Ctx; me: Player }) {
   const kind = me.kind!;
@@ -29,9 +33,19 @@ export function Write({ ctx, me }: { ctx: Ctx; me: Player }) {
 
   const submit = async () => {
     if (!ready) return;
+    if (ctx.game.phase !== 'open') {
+      ctx.toast('Submissions are closed. Ask Elf 01 to reopen them.', true);
+      return;
+    }
     setBusy(true);
     try {
-      await backend.createCard({ kind, title: title.trim(), text: text.trim(), ownerUid: null, ownerElf: null, lotN: null, used: false, createdAt: Date.now() });
+      const card = { kind, title: title.trim(), text: text.trim(), createdAt: Date.now() };
+      await backend.createCard(card);
+      try {
+        localStorage.setItem(myCardKey(ctx.uid), JSON.stringify(card));
+      } catch {
+        /* private mode: the copy is only a nicety */
+      }
       await ctx.act((g) => seal(g, me.elf));
     } catch (e) {
       ctx.toast(`Could not seal it: ${(e as Error).message}`, true);
@@ -45,7 +59,7 @@ export function Write({ ctx, me }: { ctx: Ctx; me: Player }) {
         <span className="small" style={{ fontWeight: 700 }}>Step 2 of 3</span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <h1 className="h1">{nice ? 'You got Nice!' : 'Ooh, Naughty!'}</h1>
-          <p className="sub">Nobody will know you wrote it. The card stays secret until someone wins it.</p>
+          <p className="sub">Nobody will know you wrote it. Your card is printed and sealed without anyone reading it.</p>
         </div>
         <div className={`big-kind ${kind}`}>
           <span className="icon-wrap" style={{ color: nice ? 'var(--green)' : 'var(--ember)' }}>
@@ -83,23 +97,27 @@ export function Write({ ctx, me }: { ctx: Ctx; me: Player }) {
       <label className="field">
         <span className="row">
           <span style={{ fontWeight: 700 }}>Card name</span>
-          <span>{title.length}/24</span>
+          <span>
+            {title.length}/{RULES.TITLE_MAX}
+          </span>
         </span>
-        <input className="input" value={title} maxLength={24} placeholder="e.g. Grinch Grab" onChange={(e) => setTitle(e.target.value)} />
+        <input className="input" value={title} maxLength={RULES.TITLE_MAX} placeholder="e.g. Grinch Grab" onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label className="field">
         <span className="row">
           <span style={{ fontWeight: 700 }}>What happens when it’s used?</span>
-          <span>{text.length}/90</span>
+          <span>
+            {text.length}/{RULES.TEXT_MAX}
+          </span>
         </span>
-        <textarea className="input" value={text} maxLength={90} rows={3} placeholder="e.g. Steal any gift that has already been opened." onChange={(e) => setText(e.target.value)} />
+        <textarea className="input" value={text} maxLength={RULES.TEXT_MAX} rows={3} placeholder="e.g. Steal any gift that has already been opened." onChange={(e) => setText(e.target.value)} />
       </label>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span className="small" style={{ fontWeight: 700 }}>Stuck? Borrow an idea</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {IDEAS[kind].map(([t, d]) => (
-            <button key={t} className="btn-ghost" style={{ minHeight: 40, padding: '0 14px', borderRadius: 999, background: 'rgba(255,246,229,.06)', fontSize: 14, border: '2px solid rgba(255,246,229,.3)' }} onClick={() => { setTitle(t); setText(d); }}>
+            <button key={t} className="idea" onClick={() => { setTitle(t); setText(d); }}>
               {t}
             </button>
           ))}
@@ -109,7 +127,7 @@ export function Write({ ctx, me }: { ctx: Ctx; me: Player }) {
       <div className="panel" style={{ borderStyle: 'dashed', borderColor: 'rgba(244,183,64,.6)', gap: 6 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gold)' }}>Guidelines</span>
         <span className="small" style={{ lineHeight: 1.45 }}>
-          Swaps, steals, sitting out, opening someone’s gift and coin gains or losses all work. Everything happens for real in the room; coins are changed by hand in the app.
+          Keep it doable in the room: swaps, steals, sitting out a round, opening someone’s gift, gaining or losing coins. Keep it kind, and short enough to read out loud.
         </span>
       </div>
 
@@ -123,7 +141,7 @@ export function Write({ ctx, me }: { ctx: Ctx; me: Player }) {
           {busy ? 'Sealing…' : 'Fill in both fields to seal it'}
         </button>
       )}
-      <p className="small" style={{ textAlign: 'center' }}>It goes into the pool anonymously. You can even bid on your own card.</p>
+      <p className="small" style={{ textAlign: 'center' }}>Once sealed, it can’t be changed. It goes into the pool anonymously.</p>
     </div>
   );
 }
