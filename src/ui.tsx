@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useRef } from 'react';
+import { RULES } from './config';
 import type { Kind, When } from './types';
 
 const PATHS = {
@@ -81,7 +82,7 @@ export function CardBack({ children, style, className = '' }: { children?: React
 
 export const STEPS = [
   { key: 'join', label: 'Pick your elf', hint: 'Choose a number, add your name.', icon: 'tag' },
-  { key: 'draw', label: 'Nice or Naughty', hint: '10 Nice and 4 Naughty in the deck.', icon: 'cards' },
+  { key: 'draw', label: 'Nice or Naughty', hint: `${RULES.NICE} Nice and ${RULES.NAUGHTY} Naughty in the deck.`, icon: 'cards' },
   { key: 'write', label: 'Write it', hint: 'One power-up, anonymous.', icon: 'pencil' },
   { key: 'sealed', label: 'Sealed', hint: 'Secret until the auction.', icon: 'mail' },
 ] as const;

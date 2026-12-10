@@ -31,7 +31,7 @@ export function Join({ ctx }: { ctx: Ctx }) {
         <p className="eyebrow">Secret Santa · {EVENT_LABEL}</p>
         <Title />
         <p className="lede">
-          Pick your elf, then write one secret power-up for our gift auction. <strong>Ten are nice, four are naughty</strong>, and every one is anonymous.
+          Pick your elf, then write one secret power-up for our gift auction. <strong>{RULES.NICE} are nice, {RULES.NAUGHTY} are naughty</strong>, and every one is anonymous.
         </p>
       </section>
 

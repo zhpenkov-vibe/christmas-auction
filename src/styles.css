@@ -854,3 +854,15 @@ textarea.input { padding: 16px 20px; line-height: 1.45; resize: none; min-height
 }
 .deck .card-back-seal { font-size: 12px; }
 .snowcap { top: -28px; height: 66px; overflow: visible; }
+/* 15 elves: three rows of five everywhere. */
+.tags, .tags[class] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (min-width: 980px) {
+  .join { grid-template-columns: minmax(0, 1fr) minmax(0, 540px); }
+  .tags { gap: 10px; }
+  .tag-num { font-size: 22px; }
+  .tag-name { font-size: 12px; }
+}
+@media (min-width: 980px) and (max-height: 720px) {
+  .join { grid-template-columns: minmax(0, 1fr) minmax(0, 470px); }
+  .tags { gap: 8px; }
+}

@@ -26,9 +26,9 @@ export const EVENT_LABEL = '17 Dec · 13:00';
 
 export const RULES = {
   /** Number of elf tags / players. */
-  ELVES: 14,
-  /** How many elves write a Nice power-up and how many a Naughty one. */
-  NICE: 10,
+  ELVES: 15,
+  /** How many elves write a Nice power-up and how many a Naughty one (adds up to ELVES). */
+  NICE: 11,
   NAUGHTY: 4,
   /** The elf tag that runs the game and prints the cards. */
   ADMIN_ELF: 1,

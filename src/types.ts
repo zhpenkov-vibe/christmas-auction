@@ -15,7 +15,7 @@ export interface Player {
 
 export interface Game {
   phase: Phase;
-  /** Keyed by elf number as a string ("1".."14"). */
+  /** Keyed by elf number as a string ("1".."15"). */
   players: Record<string, Player>;
   createdAt: number;
 }

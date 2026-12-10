@@ -5,7 +5,7 @@ import type { Backend } from './types';
 /**
  * Demo backend: everything lives in this browser's localStorage and syncs across tabs
  * with BroadcastChannel. Each tab is its own elf (id kept in sessionStorage),
- * so you can try the whole flow with 14 tabs from one laptop.
+ * so you can try the whole flow with one tab per elf from one laptop.
  */
 export function createLocalBackend(gameId: string): Backend {
   const gameKey = `xa:${gameId}:game`;

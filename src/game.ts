@@ -50,7 +50,7 @@ export function poolLeft(g: Game): { nice: number; naughty: number } {
   };
 }
 
-/** Draw from what's left of the 10 Nice / 4 Naughty pool, so the split always comes out exact. */
+/** Draw from what's left of the Nice / Naughty pool (see RULES), so the split always comes out exact. */
 export function draw(src: Game, elf: number, rand = Math.random()): Game {
   const g = clone(src);
   const p = mustPlayer(g, elf);
