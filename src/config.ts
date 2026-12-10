@@ -28,8 +28,8 @@ export const RULES = {
   /** Number of elf tags / players. */
   ELVES: 15,
   /** How many elves write a Nice power-up and how many a Naughty one (adds up to ELVES). */
-  NICE: 11,
-  NAUGHTY: 4,
+  NICE: 10,
+  NAUGHTY: 5,
   /** The elf tag that runs the game and prints the cards. */
   ADMIN_ELF: 1,
   /** Max length of a card's name and of its action text. */
